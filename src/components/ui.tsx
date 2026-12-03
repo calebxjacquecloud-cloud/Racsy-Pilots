@@ -20,9 +20,34 @@ export function Badge({ className = 'h-12 w-12' }: { className?: string }) {
   return <img src="/assets/charlies-badge.png" alt={BRAND.bar} className={`${className} rounded-full`} onError={() => setFailed(true)} draggable={false} />;
 }
 
-/** "Charlie's" in the bar's retro script. */
-export function Wordmark({ className = 'text-2xl' }: { className?: string }) {
-  return <span className={`${className} font-script leading-none text-white`}>{BRAND.bar}</span>;
+/** Charlie's Denver logo (rainbow script). Size it with a height class, e.g. "h-12". Falls back to script text if the image is missing. */
+export function Wordmark({ className = 'h-10' }: { className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="text-4xl font-script leading-none text-white">{BRAND.bar}</span>;
+  return (
+    <img
+      src="/assets/charlies-logo.png"
+      alt={`${BRAND.bar} ${BRAND.city}`}
+      className={`${className} w-auto max-w-full object-contain select-none`}
+      onError={() => setFailed(true)}
+      draggable={false}
+    />
+  );
+}
+
+/** #AlwaysAParty hashtag. Size it with a height class, e.g. "h-6". Hides itself if the image is missing. */
+export function Hashtag({ className = 'h-6' }: { className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <img
+      src="/assets/always-a-party.png"
+      alt="#AlwaysAParty"
+      className={`${className} w-auto max-w-full object-contain select-none`}
+      onError={() => setFailed(true)}
+      draggable={false}
+    />
+  );
 }
 
 /** "BIG STICK ENERGY" in the event's poster lettering. */
@@ -30,16 +55,18 @@ export function EventTitle({ className = 'text-2xl' }: { className?: string }) {
   return <span className={`${className} event-title`}>{BRAND.event}</span>;
 }
 
-export function Logo({ size = 'md', sub }: { size?: 'sm' | 'md' | 'lg' | 'xl'; sub?: ReactNode }) {
+export function Logo({ size = 'md', sub, hashtag = false }: { size?: 'sm' | 'md' | 'lg' | 'xl'; sub?: ReactNode; hashtag?: boolean }) {
   const badge = { sm: 'h-9 w-9', md: 'h-12 w-12', lg: 'h-20 w-20', xl: 'h-32 w-32' }[size];
-  const word = { sm: 'text-2xl', md: 'text-3xl', lg: 'text-5xl', xl: 'text-7xl' }[size];
+  const word = { sm: 'h-8', md: 'h-11', lg: 'h-16', xl: 'h-28' }[size];
+  const tag = { sm: 'h-4', md: 'h-5', lg: 'h-7', xl: 'h-10' }[size];
   return (
     <div className="flex items-center gap-3">
       <Badge className={badge} />
       <div className="flex flex-col gap-0.5">
-        <Wordmark className={word} />
+        <Wordmark className={`${word} self-start`} />
         {sub && <span className="text-xs font-semibold uppercase tracking-widest text-sky">{sub}</span>}
       </div>
+      {hashtag && <Hashtag className={`${tag} hidden lg:block ml-2`} />}
     </div>
   );
 }
