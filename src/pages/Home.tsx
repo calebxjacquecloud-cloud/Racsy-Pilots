@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Badge, EventTitle, Hashtag, Spinner, Wordmark } from '../components/ui';
+import { Hashtag, Spinner, Wordmark } from '../components/ui';
 import { backend } from '../data';
 import { useLive } from '../hooks/data';
 import { useStats } from '../hooks/stats';
@@ -20,14 +20,10 @@ export function Home() {
   return (
     <div className="space-y-8">
       <section className="flex flex-col items-center text-center gap-3 py-4">
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
-          <div className="flex items-center gap-4">
-            <Badge className="h-20 w-20 sm:h-28 sm:w-28 shrink-0" />
-            <Wordmark className="h-20 sm:h-28" />
-          </div>
-          <Hashtag className="h-8 sm:h-10 lg:h-12" />
+        <div className="flex items-center justify-center gap-3 sm:gap-6">
+          <Wordmark className="h-16 sm:h-28" />
+          <Hashtag className="h-5 sm:h-10 lg:h-12" />
         </div>
-        <EventTitle className="text-4xl sm:text-6xl" />
       </section>
 
       {tournaments.loading && <Spinner />}
