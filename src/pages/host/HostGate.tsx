@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { Badge, EventTitle, Hashtag, Wordmark } from '../../components/ui';
+import { Hashtag, Wordmark } from '../../components/ui';
 import { isDemo } from '../../data';
 import { useHostSession } from '../../hooks/data';
 import { HostCtx } from '../../hooks/host';
@@ -43,11 +43,11 @@ function PinPad({ onSubmit }: { onSubmit: (pin: string) => Promise<void> }) {
 
   return (
     <div className="mx-auto max-w-sm py-6 flex flex-col items-center gap-6">
-      <Badge className="h-24 w-24" />
       <div className="text-center">
-        <Wordmark className="h-24 mx-auto" />
-        <Hashtag className="h-6 mx-auto mt-3" />
-        <div className="mt-3"><EventTitle className="text-2xl" /></div>
+        <div className="flex items-center justify-center gap-3">
+          <Wordmark className="h-16" />
+          <Hashtag className="h-5" />
+        </div>
         <p className="text-muted mt-3">Host PIN</p>
       </div>
       <form

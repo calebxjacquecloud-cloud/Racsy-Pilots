@@ -7,19 +7,6 @@ import { BRAND } from '../brand';
 
 // ------------------------------------------------------------------- Logo
 
-/** Round Charlie's badge (cue ball with a script C). Falls back to a drawn one if the image is missing. */
-export function Badge({ className = 'h-12 w-12' }: { className?: string }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <div className={`${className} grid place-items-center rounded-full bg-white text-brand font-script ring-2 ring-brand`} aria-label={BRAND.bar}>
-        C
-      </div>
-    );
-  }
-  return <img src="/assets/charlies-badge.png" alt={BRAND.bar} className={`${className} rounded-full`} onError={() => setFailed(true)} draggable={false} />;
-}
-
 /** Charlie's Denver logo (rainbow script). Size it with a height class, e.g. "h-12". Falls back to script text if the image is missing. */
 export function Wordmark({ className = 'h-10' }: { className?: string }) {
   const [failed, setFailed] = useState(false);
@@ -50,23 +37,14 @@ export function Hashtag({ className = 'h-6' }: { className?: string }) {
   );
 }
 
-/** "BIG STICK ENERGY" in the event's poster lettering. */
-export function EventTitle({ className = 'text-2xl' }: { className?: string }) {
-  return <span className={`${className} event-title`}>{BRAND.event}</span>;
-}
-
-export function Logo({ size = 'md', sub, hashtag = false }: { size?: 'sm' | 'md' | 'lg' | 'xl'; sub?: ReactNode; hashtag?: boolean }) {
-  const badge = { sm: 'h-9 w-9', md: 'h-12 w-12', lg: 'h-20 w-20', xl: 'h-32 w-32' }[size];
+/** The Charlie's Denver logo with #AlwaysAParty to its right. */
+export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' | 'xl' }) {
   const word = { sm: 'h-8', md: 'h-11', lg: 'h-16', xl: 'h-28' }[size];
   const tag = { sm: 'h-4', md: 'h-5', lg: 'h-7', xl: 'h-10' }[size];
   return (
     <div className="flex items-center gap-3">
-      <Badge className={badge} />
-      <div className="flex flex-col gap-0.5">
-        <Wordmark className={`${word} self-start`} />
-        {sub && <span className="text-xs font-semibold uppercase tracking-widest text-sky">{sub}</span>}
-      </div>
-      {hashtag && <Hashtag className={`${tag} hidden lg:block ml-2`} />}
+      <Wordmark className={word} />
+      <Hashtag className={tag} />
     </div>
   );
 }

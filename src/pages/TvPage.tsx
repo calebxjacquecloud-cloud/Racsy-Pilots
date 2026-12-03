@@ -6,7 +6,7 @@ import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen } fr
 import { QR } from '../components/QR';
 import { Avatar } from '../components/Avatar';
 import { ChampionCard } from '../components/TournamentBits';
-import { Badge, ConnectionPill, EventTitle, Hashtag, Spinner, Wordmark } from '../components/ui';
+import { ConnectionPill, Hashtag, Spinner, Wordmark } from '../components/ui';
 import { backend } from '../data';
 import { useLive, useTournament } from '../hooks/data';
 import { useWakeLock } from '../hooks/wakeLock';
@@ -28,11 +28,9 @@ export function TvCurrent() {
   if (!pick) {
     return (
       <div className="h-dvh w-screen grid place-items-center bg-bg text-center p-10">
-        <div className="flex flex-col items-center gap-6">
-          <Badge className="h-36 w-36" />
+        <div className="flex items-center gap-12">
           <Wordmark className="h-56" />
           <Hashtag className="h-20" />
-          <EventTitle className="text-8xl" />
         </div>
       </div>
     );
@@ -83,16 +81,14 @@ export function TvPage({ tournamentId }: { tournamentId?: string }) {
     <div className="h-dvh w-screen overflow-hidden bg-bg flex flex-col select-none" onPointerDown={() => setChrome(true)}>
       <header className="flex items-center justify-between gap-6 px-8 py-4 border-b border-line">
         <div className="flex items-center gap-5">
-          <Badge className="h-20 w-20" />
           <div>
-            <div className="flex items-end gap-5">
+            <div className="flex items-center gap-6">
               <Wordmark className="h-20" />
-              <EventTitle className="text-4xl pb-1" />
+              <Hashtag className="h-10" />
             </div>
             <div className="text-xl font-bold text-muted mt-1 uppercase tracking-widest">{formatDate(tour.date, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
           </div>
         </div>
-        <Hashtag className="h-12 hidden xl:block" />
         <div className="flex items-center gap-4">
           <ConnectionPill />
           {tour.status === 'live' && <span className="chip bg-felt text-black text-2xl px-5 py-2 pulse-live">● LIVE</span>}

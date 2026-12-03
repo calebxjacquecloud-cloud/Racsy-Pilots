@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
 import { AvatarPicker } from '../components/AvatarPicker';
-import { Badge, Empty, Spinner } from '../components/ui';
+import { Empty, Spinner } from '../components/ui';
 import { backend, type ApiError, type CheckInResult } from '../data';
 import { useLive, useTournament } from '../hooks/data';
 import { nameKey, searchPlayers, similarNames } from '../shared/names';
@@ -127,7 +127,6 @@ export function CheckIn() {
   return (
     <div className="max-w-md mx-auto space-y-5">
       <div className="flex items-center gap-3">
-        <Badge className="h-12 w-12" />
         <div>
           <h1 className="text-2xl font-black">Check in for tonight</h1>
           <p className="text-sm text-muted">
