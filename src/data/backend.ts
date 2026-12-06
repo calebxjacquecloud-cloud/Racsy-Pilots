@@ -1,3 +1,4 @@
+import type { AllBarsData, LinkRequest } from '../shared/allBars';
 import type { HostAction } from '../shared/service';
 import type { PublicPlayer, Season, StatsData, Tournament, TournamentBundle } from '../shared/model';
 import { BRAND } from '../brand';
@@ -20,6 +21,15 @@ export interface Backend {
   /** Public: pick a character (preset index) or upload a photo (JPEG data URL, already resized). */
   setAvatar(input: { playerId: string; preset?: number; image?: string }): Promise<{ avatar: string | null }>;
   /** Calls onChange whenever data for this tournament (or anything, with '*') changes. */
+  /** Racsy! Pilots: every bar's players, for the All bars leaderboard. */
+  getAllBars(): Promise<AllBarsData>;
+  /** A player asks to link their record here with their record at another bar (a host approves). */
+  requestLink(input: { fromPlayer: string; toVenue: string; toPlayer: string }): Promise<void>;
+  /** Host: link requests waiting for this bar. */
+  linkRequests(): Promise<LinkRequest[]>;
+  /** Host: approve or reject a link request. */
+  decideLink(id: string, approve: boolean): Promise<void>;
+
   subscribe(scope: string, onChange: () => void): () => void;
   onStatus(cb: (s: ConnectionStatus) => void): () => void;
 

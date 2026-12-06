@@ -5,6 +5,7 @@ import { BRAND } from '../brand';
 const nav = [
   { to: '/', label: 'Live', end: true },
   { to: '/leaderboard', label: 'Leaderboard' },
+  { to: '/all-bars', label: 'All bars' },
   { to: '/history', label: 'History' },
   { to: '/host', label: 'Host' },
 ];
