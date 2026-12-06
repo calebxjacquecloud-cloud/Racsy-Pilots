@@ -35,7 +35,12 @@ export interface LinkRequest {
   created_at: string;
 }
 
-export type AllBarsMetric = 'titles' | 'games';
+export type AllBarsMetric = 'titles' | 'winPct';
+
+/** Games a player needs before they're ranked by win % (so one lucky win doesn't top the board). */
+export const MIN_GAMES_FOR_WIN_PCT = 4;
+
+export const winPct = (p: { gamesWon: number; gamesPlayed: number }) => (p.gamesPlayed ? p.gamesWon / p.gamesPlayed : 0);
 
 export interface AllBarsPerson {
   key: string;
@@ -48,6 +53,7 @@ export interface AllBarsPerson {
   gamesWon: number;
   gamesPlayed: number;
   tournaments: number;
+  /** Place on the board; 0 = not ranked yet (win % with too few games). */
   rank: number;
 }
 
@@ -77,17 +83,22 @@ export function groupPeople(rows: AllBarsRow[], venueOrder: string[] = []): AllB
 }
 
 /**
- * Sorts by the chosen metric (ties broken by the other one, then name) and numbers the list.
- * Equal values share a rank: 1, 2, 2, 4.
+ * Sorts by the chosen metric and numbers the list; equal values share a rank (1, 2, 2, 4).
+ * Tournaments Won: ties broken by win %, then games won. Win %: only players with
+ * MIN_GAMES_FOR_WIN_PCT games are ranked (ties broken by games won); the rest follow, unranked,
+ * most games first.
  */
 export function rankPeople(people: AllBarsPerson[], metric: AllBarsMetric): AllBarsPerson[] {
-  const main = (p: AllBarsPerson) => (metric === 'titles' ? p.titles : p.gamesWon);
-  const other = (p: AllBarsPerson) => (metric === 'titles' ? p.gamesWon : p.titles);
-  const sorted = [...people].sort((a, b) => main(b) - main(a) || other(b) - other(a) || a.name.localeCompare(b.name));
-  return sorted.map((p, i) => ({ ...p, rank: i > 0 && main(sorted[i - 1]) === main(p) ? 0 : i + 1 })).map((p, i, list) => {
-    if (p.rank) return p;
-    let j = i;
-    while (j > 0 && !list[j].rank) j--;
-    return { ...p, rank: list[j].rank };
+  const eligible = (p: AllBarsPerson) => metric === 'titles' || p.gamesPlayed >= MIN_GAMES_FOR_WIN_PCT;
+  const main = (p: AllBarsPerson) => (metric === 'titles' ? p.titles : winPct(p));
+  const tiebreak = (a: AllBarsPerson, b: AllBarsPerson) =>
+    metric === 'titles' ? winPct(b) - winPct(a) || b.gamesWon - a.gamesWon : b.gamesWon - a.gamesWon;
+  const ranked = people.filter(eligible).sort((a, b) => main(b) - main(a) || tiebreak(a, b) || a.name.localeCompare(b.name));
+  const rest = people.filter((p) => !eligible(p)).sort((a, b) => b.gamesPlayed - a.gamesPlayed || a.name.localeCompare(b.name));
+  let rank = 0;
+  const out = ranked.map((p, i) => {
+    if (i === 0 || main(ranked[i - 1]) !== main(p)) rank = i + 1;
+    return { ...p, rank };
   });
+  return [...out, ...rest.map((p) => ({ ...p, rank: 0 }))];
 }

@@ -3,7 +3,7 @@ import { Avatar } from '../components/Avatar';
 import { Empty, Modal, Spinner, useToast } from '../components/ui';
 import { backend } from '../data';
 import { useLive } from '../hooks/data';
-import { groupPeople, rankPeople, type AllBarsData, type AllBarsMetric } from '../shared/allBars';
+import { MIN_GAMES_FOR_WIN_PCT, groupPeople, rankPeople, winPct, type AllBarsData, type AllBarsMetric } from '../shared/allBars';
 
 /** Racsy! Pilots: one leaderboard across every pilot bar. */
 export function AllBars() {
@@ -26,7 +26,7 @@ export function AllBars() {
           {(
             [
               ['titles', 'Tournaments Won'],
-              ['games', 'Games Won'],
+              ['winPct', 'Win %'],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -51,11 +51,16 @@ export function AllBars() {
       ) : (
         <ol className="card divide-y divide-line/60">
           {people.map((p) => {
-            const value = metric === 'titles' ? p.titles : p.gamesWon;
-            const detail = metric === 'titles' ? `${p.tournaments} played` : `of ${p.gamesPlayed} games`;
+            const value = metric === 'titles' ? String(p.titles) : p.rank ? `${Math.round(winPct(p) * 100)}%` : '–';
+            const detail =
+              metric === 'titles'
+                ? `${p.tournaments} played`
+                : p.rank
+                  ? `${p.gamesWon} of ${p.gamesPlayed} games`
+                  : `needs ${MIN_GAMES_FOR_WIN_PCT - p.gamesPlayed} more game${MIN_GAMES_FOR_WIN_PCT - p.gamesPlayed === 1 ? '' : 's'}`;
             return (
               <li key={p.key} className="flex items-center gap-3 p-3">
-                <span className="w-8 text-center font-black text-muted tabular-nums">{p.rank}</span>
+                <span className="w-8 text-center font-black text-muted tabular-nums">{p.rank || ''}</span>
                 <Avatar player={{ id: p.records[0].player_id, avatar: p.avatar }} className="h-10 w-10" />
                 <div className="min-w-0 flex-1">
                   <div className="font-bold truncate">{p.name}</div>
@@ -68,7 +73,7 @@ export function AllBars() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className={`text-2xl font-black tabular-nums ${metric === 'titles' ? 'text-gold' : ''}`}>{value}</div>
+                  <div className={`text-2xl font-black tabular-nums ${metric === 'titles' ? 'text-gold' : p.rank ? '' : 'text-faint'}`}>{value}</div>
                   <div className="text-xs text-muted">{detail}</div>
                 </div>
               </li>
@@ -86,7 +91,7 @@ export function AllBars() {
         </div>
       )}
       <p className="text-xs text-faint">
-        Tournaments Won counts 1st-place finishes. Games Won counts match wins; byes and forfeits don't count. Each bar keeps its own leaderboard too.
+        Tournaments Won counts 1st-place finishes. Win % is games won out of games played, ranked once you've played {MIN_GAMES_FOR_WIN_PCT} games; byes and forfeits don't count. Each bar keeps its own leaderboard too.
       </p>
       {d && <LinkModal open={linking} onClose={() => setLinking(false)} data={d} />}
     </div>

@@ -21,13 +21,16 @@ describe('all-bars leaderboard', () => {
     expect(alec.venues).toEqual(['public', 'buddies']);
   });
 
-  it('ranks by tournaments won, ties broken by games won, with shared ranks', () => {
+  it('ranks by tournaments won, ties broken by win %, with shared ranks', () => {
     const list = rankPeople(groupPeople(rows), 'titles');
-    expect(list.map((p) => [p.name, p.rank])).toEqual([['Alec', 1], ['Iggy', 1], ['Z', 3]]);
+    // Alec and Iggy both have 2 titles; Iggy wins more often (12/15 vs 13/22).
+    expect(list.map((p) => [p.name, p.rank])).toEqual([['Iggy', 1], ['Alec', 1], ['Z', 3]]);
   });
 
-  it('ranks by games won', () => {
-    const list = rankPeople(groupPeople(rows), 'games');
-    expect(list.map((p) => [p.name, p.rank])).toEqual([['Alec', 1], ['Z', 1], ['Iggy', 3]]);
+  it('ranks by win % and leaves players under the minimum unranked', () => {
+    const few = row({ person_key: 'new', venue: 'public', display_name: 'New', games_won: 3, games_played: 3 });
+    const list = rankPeople(groupPeople([...rows, few]), 'winPct');
+    // Iggy 80%, Z 65%, Alec 59%; New is 3/3 but has fewer than 4 games.
+    expect(list.map((p) => [p.name, p.rank])).toEqual([['Iggy', 1], ['Z', 2], ['Alec', 3], ['New', 0]]);
   });
 });
