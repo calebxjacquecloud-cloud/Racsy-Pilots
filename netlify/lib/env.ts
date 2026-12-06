@@ -1,4 +1,9 @@
-import { readSupabaseConfig } from '../../src/data/config';
+import { readSupabaseConfig, supabaseSchema } from '../../src/data/config';
+
+/** This bar's database schema (VITE_SUPABASE_SCHEMA, blank = public). */
+export function dbSchema(): string {
+  return supabaseSchema(process.env.VITE_SUPABASE_SCHEMA);
+}
 import { AppError } from '../../src/shared/util';
 
 /** HOST_PIN with stray spaces removed. */

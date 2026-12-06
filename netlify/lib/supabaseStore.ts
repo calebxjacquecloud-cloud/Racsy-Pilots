@@ -3,15 +3,16 @@ import type { EngineEvent } from '../../src/engine';
 import type { Entrant, MatchRow, Player, Season, Tournament } from '../../src/shared/model';
 import type { Store } from '../../src/shared/store';
 import { AppError } from '../../src/shared/util';
-import { serverSupabaseConfig } from './env';
+import { dbSchema, serverSupabaseConfig } from './env';
 
 /** Store implementation for Netlify Functions, using the secret service-role key. */
 export class SupabaseStore implements Store {
-  constructor(readonly db: SupabaseClient) {}
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  constructor(readonly db: SupabaseClient<any, any, any>) {}
 
   static fromEnv(): SupabaseStore {
     const { url, key } = serverSupabaseConfig();
-    return new SupabaseStore(createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }));
+    return new SupabaseStore(createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: dbSchema() } }));
   }
 
   private check<T>(res: { data: T; error: { message: string; code?: string } | null }): T {

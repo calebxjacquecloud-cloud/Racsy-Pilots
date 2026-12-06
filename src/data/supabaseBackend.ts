@@ -7,11 +7,12 @@ import { ApiError, session, StatusHub, type Backend, type CheckInResult } from '
 /** Production backend: reads straight from Supabase, writes through Netlify Functions. */
 export class SupabaseBackend implements Backend {
   readonly mode = 'supabase' as const;
-  private db: SupabaseClient;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private db: SupabaseClient<any, any, any>;
   private hub = new StatusHub();
 
-  constructor(url: string, anonKey: string) {
-    this.db = createClient(url, anonKey, { auth: { persistSession: false } });
+  constructor(url: string, anonKey: string, private schema = 'public') {
+    this.db = createClient(url, anonKey, { auth: { persistSession: false }, db: { schema } });
     window.addEventListener('offline', () => this.hub.set('offline'));
     window.addEventListener('online', () => this.hub.set('reconnecting'));
   }
@@ -128,9 +129,9 @@ export class SupabaseBackend implements Backend {
     const filter = scope === '*' ? undefined : `tournament_id=eq.${scope}`;
     let channel: RealtimeChannel = this.db.channel(`live-${scope}-${Math.random().toString(36).slice(2)}`);
     channel = channel
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tournaments', ...(scope === '*' ? {} : { filter: `id=eq.${scope}` }) }, fire)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'entrants', ...(filter ? { filter } : {}) }, fire)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tournament_events', ...(filter ? { filter } : {}) }, fire);
+      .on('postgres_changes', { event: '*', schema: this.schema, table: 'tournaments', ...(scope === '*' ? {} : { filter: `id=eq.${scope}` }) }, fire)
+      .on('postgres_changes', { event: '*', schema: this.schema, table: 'entrants', ...(filter ? { filter } : {}) }, fire)
+      .on('postgres_changes', { event: '*', schema: this.schema, table: 'tournament_events', ...(filter ? { filter } : {}) }, fire);
     let wasDown = false;
     channel.subscribe((status) => {
       if (status === 'SUBSCRIBED') {

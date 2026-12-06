@@ -1,5 +1,5 @@
 {
-  "name": "charlies-big-stick-energy",
+  "name": "racsy-pilots",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "venue-sql": "tsx scripts/venue-sql.ts"
   },
   "dependencies": {
     "@fontsource/bebas-neue": "^5.3.0",

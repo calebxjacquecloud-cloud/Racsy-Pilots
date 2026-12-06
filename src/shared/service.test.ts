@@ -1,3 +1,4 @@
+import { BRAND } from '../brand';
 import { describe, expect, it } from 'vitest';
 import { computeBracket } from '../engine';
 import { MemoryStore } from './memoryStore';
@@ -236,15 +237,16 @@ describe('bracket format', () => {
     }
   };
 
-  it('new tournaments default to single elimination', async () => {
+  it("new tournaments start with the bar's default format", async () => {
     const { service } = setup();
     const t = await service.createTournament({ date: '2026-11-25' });
-    expect(t.settings.format).toBe('single');
+    expect(t.settings.format).toBe(BRAND.defaultFormat);
   });
 
   it('single elimination: 8 players finish in 7 matches', async () => {
     const { service, store } = setup();
     const { t } = await tournamentWith(service, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+    await service.updateTournament({ id: t.id, settings: { format: 'single' } });
     await service.startTournament({ tournamentId: t.id });
     const { state, n } = await playToEnd(service, t.id);
     expect(n).toBe(7);
@@ -265,6 +267,7 @@ describe('bracket format', () => {
   it('format locks once started and unlocks after Undo start', async () => {
     const { service, store } = setup();
     const { t } = await tournamentWith(service, ['A', 'B', 'C', 'D']);
+    await service.updateTournament({ id: t.id, settings: { format: 'single' } });
     await service.startTournament({ tournamentId: t.id });
     await expect(service.updateTournament({ id: t.id, settings: { format: 'double' } })).rejects.toThrow(/before the tournament starts/);
     await service.updateTournament({ id: t.id, settings: { tables: 2 } });

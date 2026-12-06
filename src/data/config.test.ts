@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readSupabaseConfig } from './config';
+import { avatarBucket, readSupabaseConfig, supabaseSchema } from './config';
 
 const KEY = 'sb_publishable_abc';
 
@@ -23,5 +23,19 @@ describe('readSupabaseConfig', () => {
     expect(readSupabaseConfig('https://abcd.supabase.co', '').problem).toMatch(/ANON_KEY is missing/);
     expect(readSupabaseConfig('', KEY).problem).toMatch(/URL is missing/);
     expect(readSupabaseConfig('https://abcd.supabase.co', 'sb_secret_xyz').problem).toMatch(/SECRET/);
+  });
+});
+
+describe('supabaseSchema', () => {
+  it('defaults to public', () => {
+    expect(supabaseSchema(undefined)).toBe('public');
+    expect(supabaseSchema('  ')).toBe('public');
+    expect(() => supabaseSchema('Robert"; drop')).toThrow(/VITE_SUPABASE_SCHEMA/);
+  });
+  it('uses a valid schema name and its photo bucket', () => {
+    expect(supabaseSchema(' buddies ')).toBe('buddies');
+    expect(supabaseSchema('"Buddies"')).toBe('buddies');
+    expect(avatarBucket('buddies')).toBe('buddies-avatars');
+    expect(avatarBucket('public')).toBe('avatars');
   });
 });

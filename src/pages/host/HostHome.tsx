@@ -6,6 +6,7 @@ import { useLive } from '../../hooks/data';
 import { HostCtx, useHostAction } from '../../hooks/host';
 import type { Season, Tournament } from '../../shared/model';
 import { formatDate, todayAtBar } from '../../shared/util';
+import { BRAND, TIMES } from '../../brand';
 
 export function HostHome() {
   const navigate = useNavigate();
@@ -28,6 +29,7 @@ export function HostHome() {
       <section className="card p-6 flex flex-col md:flex-row md:items-end gap-4 justify-between">
         <div>
           <h1 className="text-3xl font-black">Host dashboard</h1>
+          {BRAND.tagline && <p className="text-muted mt-1">{TIMES}</p>}
         </div>
         <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
           <label className="block min-w-0">
@@ -35,7 +37,7 @@ export function HostHome() {
             <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <button className="btn-primary btn-lg" onClick={create} disabled={busy}>
-            ＋ New Tournament
+            ＋ {BRAND.newTournamentLabel}
           </button>
         </div>
       </section>
@@ -45,7 +47,7 @@ export function HostHome() {
         {tournaments.loading ? (
           <Spinner />
         ) : active.length === 0 ? (
-          <Empty title="No tournament running">Tap “New Tournament” to start registration.</Empty>
+          <Empty title="No tournament running">Tap “{BRAND.newTournamentLabel}” to start registration.</Empty>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {active.map((t) => (

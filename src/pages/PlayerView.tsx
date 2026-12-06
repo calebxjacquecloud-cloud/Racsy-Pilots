@@ -9,7 +9,7 @@ import { Empty, Spinner } from '../components/ui';
 import { useTournament } from '../hooks/data';
 import { useStats } from '../hooks/stats';
 import { ordinal } from '../shared/util';
-import { BRAND } from '../brand';
+import { BRAND, SECOND_BRACKET } from '../brand';
 
 /** /t/:id/p/:playerId: a player's own page, reached from "find your name" (the TV's QR code). */
 export function PlayerPage() {
@@ -24,7 +24,7 @@ function statusCopy(ps: PlayerState, single: boolean) {
     case 'winners':
       return { title: 'Still alive', sub: single ? 'Undefeated: win and keep going' : 'Undefeated: winners bracket', tone: 'bg-felt text-black' };
     case 'losers':
-      return { title: 'Still alive', sub: 'Losers bracket: one more loss and you’re out', tone: 'bg-ember text-black' };
+      return { title: 'Still alive', sub: `${SECOND_BRACKET}: one more loss and you’re out`, tone: 'bg-ember text-black' };
     default:
       return {
         title: ps.place ? `Finished ${ordinal(ps.place)}` : 'Eliminated',

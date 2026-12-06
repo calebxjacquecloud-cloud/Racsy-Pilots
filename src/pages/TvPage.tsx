@@ -6,7 +6,7 @@ import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen } fr
 import { QR } from '../components/QR';
 import { Avatar } from '../components/Avatar';
 import { ChampionCard } from '../components/TournamentBits';
-import { ConnectionPill, Hashtag, Spinner, Wordmark } from '../components/ui';
+import { BrandMark, ConnectionPill, Spinner } from '../components/ui';
 import { backend } from '../data';
 import { useLive, useTournament } from '../hooks/data';
 import { useWakeLock } from '../hooks/wakeLock';
@@ -28,9 +28,9 @@ export function TvCurrent() {
   if (!pick) {
     return (
       <div className="h-dvh w-screen grid place-items-center bg-bg text-center p-10">
-        <div className="flex items-center gap-12">
-          <Wordmark className="h-56" />
-          <Hashtag className="h-20" />
+        <div className="flex flex-col items-center gap-6">
+          <BrandMark size="tv" />
+          {BRAND.tagline && <p className="text-3xl text-muted">{BRAND.tagline}</p>}
         </div>
       </div>
     );
@@ -82,11 +82,11 @@ export function TvPage({ tournamentId }: { tournamentId?: string }) {
       <header className="flex items-center justify-between gap-6 px-8 py-4 border-b border-line">
         <div className="flex items-center gap-5">
           <div>
-            <div className="flex items-center gap-6">
-              <Wordmark className="h-20" />
-              <Hashtag className="h-10" />
+            <BrandMark size="tvHeader" />
+            <div className="text-xl font-bold text-muted mt-1 uppercase tracking-widest">
+              {BRAND.logo.kind === 'badge' && `${BRAND.event} · `}
+              {formatDate(tour.date, { weekday: 'long', month: 'long', day: 'numeric' })}
             </div>
-            <div className="text-xl font-bold text-muted mt-1 uppercase tracking-widest">{formatDate(tour.date, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
           </div>
         </div>
         <div className="flex items-center gap-4">

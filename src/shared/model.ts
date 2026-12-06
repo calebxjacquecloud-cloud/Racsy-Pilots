@@ -1,3 +1,4 @@
+import { BRAND } from '../brand';
 import type { BracketFormat, EngineEvent, EngineSettings } from '../engine';
 
 /** Rows as stored in the database (see supabase/migrations). */
@@ -24,7 +25,7 @@ export interface TournamentSettings {
 }
 
 export const DEFAULT_SETTINGS: TournamentSettings = {
-  format: 'single',
+  format: BRAND.defaultFormat,
   tables: 1,
   grandFinalReset: true,
   randomSeeding: true,

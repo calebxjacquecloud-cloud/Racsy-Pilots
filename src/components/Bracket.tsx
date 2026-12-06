@@ -1,3 +1,4 @@
+import { SECOND_BRACKET } from '../brand';
 import { BYE, roundLabel, type BracketState, type MatchState, type Source } from '../engine';
 
 export type BracketMode = 'host' | 'public' | 'tv';
@@ -62,7 +63,7 @@ export function Bracket({ state, name, mode, onMatch, highlight }: Props) {
         </div>
       </Section>
       {lRounds.length > 0 && (
-        <Section title="Losers Bracket" tone="ember" mode={mode}>
+        <Section title={SECOND_BRACKET} tone="ember" mode={mode}>
           <div className="flex gap-4 items-start">{lRounds.map((defs, i) => column(defs, lHeight, `l${i}`))}</div>
         </Section>
       )}

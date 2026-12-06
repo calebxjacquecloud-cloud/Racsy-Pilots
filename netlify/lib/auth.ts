@@ -1,3 +1,4 @@
+import { BRAND } from '../../src/brand';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { hostPin, serviceKey } from './env';
 
@@ -12,7 +13,7 @@ function key(): Buffer {
   const pin = hostPin();
   const secret = serviceKey();
   if (!pin || !secret) throw new Error('HOST_PIN and SUPABASE_SERVICE_ROLE_KEY must be set');
-  return createHash('sha256').update(`charlies-bse-host:${pin}:${secret}`).digest();
+  return createHash('sha256').update(`${BRAND.storagePrefix}-host:${pin}:${secret}`).digest();
 }
 
 const b64 = (b: Buffer) => b.toString('base64url');

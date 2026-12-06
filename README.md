@@ -1,3 +1,29 @@
+# Racsy! Pilots
+
+One pool tournament app for every Racsy! pilot bar. Each bar has its own Netlify site, its own
+look, and its own data, all from this one codebase and one Supabase project ("Racsy Pilots").
+
+| Bar | Netlify site | `VITE_BRAND` | `VITE_SUPABASE_SCHEMA` |
+|---|---|---|---|
+| Charlie's (Big Stick Energy) | charlies-big-stick-energy | blank or `charlies` | blank (`public`) |
+| BUDDIES (Thursday Pool) | buddies-thursday-pool | `buddies` | `buddies` |
+
+## Adding a venue
+
+1. **Brand:** add a profile to `src/brands.ts` (name, address, times, wording, colors, logo),
+   its logo images to `public/assets/`, and its app icons to `brands/<id>/`
+   (`favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).
+2. **Database:** `npm run venue-sql -- <id>` prints the SQL. Run it in Supabase → Racsy Pilots →
+   SQL editor, then add `<id>` under Integrations → Data API → Settings → Exposed schemas.
+3. **Site:** create a Netlify site from this repo with the same Supabase settings as the others,
+   plus `VITE_BRAND=<id>`, `VITE_SUPABASE_SCHEMA=<id>` and its own `HOST_PIN`.
+4. Check `https://<site>/.netlify/functions/health`: every line ✅.
+
+Both settings fail safe: a value the app can't read shows a setup error instead of another
+bar's look or data.
+
+---
+
 # 🎱 Charlie's · Big Stick Energy
 
 The app for **Big Stick Energy**, the pool tournament at **Charlie's Denver** (900 E. Colfax Ave, Denver, CO 80218 · 21+).

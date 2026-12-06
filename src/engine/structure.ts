@@ -1,3 +1,4 @@
+import { BRAND } from '../brand';
 import type { BracketFormat, BracketStructure, MatchDef, Source } from './types';
 
 export const MIN_PLAYERS = 4;
@@ -145,9 +146,9 @@ export function roundLabel(def: Pick<MatchDef, 'bracket' | 'round'>, structure: 
     return `Winners Round ${def.round}`;
   }
   const fromEnd = structure.losersRounds - def.round;
-  if (fromEnd === 0) return 'Losers Final';
-  if (fromEnd === 1) return 'Losers Semis';
-  return `Losers Round ${def.round}`;
+  if (fromEnd === 0) return `${BRAND.secondBracket} Final`;
+  if (fromEnd === 1) return `${BRAND.secondBracket} Semis`;
+  return `${BRAND.secondBracket} Round ${def.round}`;
 }
 
 export function matchLabel(id: string): string {
