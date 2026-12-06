@@ -10,6 +10,7 @@ import { FindName } from './pages/FindName';
 import { History } from './pages/History';
 import { Home } from './pages/Home';
 import { Leaderboard } from './pages/Leaderboard';
+import { AllBars } from './pages/AllBars';
 import { NotFound } from './pages/NotFound';
 import { PlayerPage } from './pages/PlayerView';
 import { PlayerProfile } from './pages/PlayerProfile';
@@ -31,6 +32,7 @@ export function App() {
               <Route path="t/:id/checkin" element={<CheckIn />} />
               <Route path="t/:id/p/:playerId" element={<PlayerPage />} />
               <Route path="leaderboard" element={<Leaderboard />} />
+              <Route path="all-bars" element={<AllBars />} />
               <Route path="history" element={<History />} />
               <Route path="players/:id" element={<PlayerProfile />} />
               <Route path="host" element={<HostGate />}>

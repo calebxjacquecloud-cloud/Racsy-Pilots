@@ -1,5 +1,6 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import type { EngineEvent } from '../engine';
+import type { AllBarsData, LinkRequest } from '../shared/allBars';
 import type { HostAction } from '../shared/service';
 import type { Entrant, MatchRow, PublicPlayer, Season, StatsData, Tournament, TournamentBundle } from '../shared/model';
 import { ApiError, session, StatusHub, type Backend, type CheckInResult } from './backend';
@@ -110,6 +111,41 @@ export class SupabaseBackend implements Backend {
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new ApiError(body.error ?? `Error ${res.status}`, res.status, body.code);
     return body as CheckInResult;
+  }
+
+  private async allBars<T>(init?: { body: unknown; host?: boolean }): Promise<T> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (init?.host) {
+      const s = session.current();
+      if (!s) throw new ApiError('Please enter the host PIN again', 401, 'AUTH');
+      headers.Authorization = `Bearer ${s.token}`;
+    }
+    let res: Response;
+    try {
+      res = await fetch('/.netlify/functions/allbars', init ? { method: 'POST', headers, body: JSON.stringify(init.body) } : undefined);
+    } catch {
+      throw new ApiError('No connection. Check the Wi-Fi and try again.', 0, 'NETWORK');
+    }
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && init?.host) session.clear();
+    if (!res.ok) throw new ApiError(body.error ?? `Error ${res.status}`, res.status, body.code);
+    return body as T;
+  }
+
+  getAllBars() {
+    return this.allBars<AllBarsData>();
+  }
+
+  async requestLink(input: { fromPlayer: string; toVenue: string; toPlayer: string }) {
+    await this.allBars({ body: { action: 'request', ...input } });
+  }
+
+  async linkRequests() {
+    return (await this.allBars<{ requests: LinkRequest[] }>({ body: { action: 'pending' }, host: true })).requests;
+  }
+
+  async decideLink(id: string, approve: boolean) {
+    await this.allBars({ body: { action: 'decide', id, approve }, host: true });
   }
 
   listSeasons() {

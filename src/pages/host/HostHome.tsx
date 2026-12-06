@@ -42,6 +42,8 @@ export function HostHome() {
         </div>
       </section>
 
+      <LinkRequests />
+
       <section>
         <h2 className="text-xl font-black mb-3">Tonight &amp; in progress</h2>
         {tournaments.loading ? (
@@ -212,5 +214,45 @@ function DemoTools() {
         Erase demo data
       </button>
     </div>
+  );
+}
+
+/** Racsy! Pilots: players asking to combine their records here with another bar's. Hidden when there are none. */
+function LinkRequests() {
+  const toast = useToast();
+  const [done, setDone] = useState<string[]>([]);
+  const list = useLive(() => backend.linkRequests(), null);
+  const all = useLive(() => backend.getAllBars(), null);
+  const pending = (list.data ?? []).filter((r) => !done.includes(r.id));
+  if (pending.length === 0) return null;
+  const venue = (id: string) => all.data?.venues.find((v) => v.schema_name === id)?.name ?? id;
+  const decide = async (id: string, approve: boolean) => {
+    try {
+      await backend.decideLink(id, approve);
+      setDone((d) => [...d, id]);
+      toast({ tone: 'ok', text: approve ? 'Linked. Their records now combine on All bars.' : 'Request declined.' });
+    } catch (e) {
+      toast({ tone: 'error', text: (e as Error).message });
+    }
+  };
+  return (
+    <section className="card p-5 border-sky/60">
+      <h2 className="text-xl font-black">Player link requests</h2>
+      <p className="text-sm text-muted mb-3">Approve only if it's the same person at both bars.</p>
+      <ul className="divide-y divide-line/60">
+        {pending.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <span>
+              <b>{r.from_name ?? 'Unknown'}</b> <span className="text-muted">at {venue(r.from_venue)}</span> = <b>{r.to_name ?? 'Unknown'}</b>{' '}
+              <span className="text-muted">at {venue(r.to_venue)}</span>
+            </span>
+            <span className="flex gap-2">
+              <button className="btn bg-surface-3" onClick={() => decide(r.id, false)}>Decline</button>
+              <button className="btn-primary" onClick={() => decide(r.id, true)}>Approve</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

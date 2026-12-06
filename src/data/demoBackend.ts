@@ -4,6 +4,8 @@ import { seedDemoData } from '../shared/seed';
 import { AppError, todayAtBar } from '../shared/util';
 import { ApiError, session, StatusHub, type Backend } from './backend';
 import { BRAND } from '../brand';
+import { computeStats } from '../shared/stats';
+import type { AllBarsData, LinkRequest } from '../shared/allBars';
 
 const KEY = `${BRAND.storagePrefix}-demo-db-v1`;
 
@@ -79,6 +81,27 @@ export class DemoBackend implements Backend {
   }
   listSeasons() {
     return this.store.listSeasons();
+  }
+  /** Demo mode has one bar only; linking bars works on the live sites. */
+  async getAllBars(): Promise<AllBarsData> {
+    const stats = computeStats(await this.getStatsData());
+    return {
+      here: 'demo',
+      venues: [{ schema_name: 'demo', brand: BRAND.id, name: BRAND.bar }],
+      rows: stats.map((s) => ({
+        person_key: s.playerId, venue: 'demo', player_id: s.playerId, display_name: s.name, avatar: null,
+        titles: s.titles, games_won: s.wins, games_played: s.wins + s.losses, tournaments: s.tournaments,
+      })),
+    };
+  }
+  async requestLink(): Promise<void> {
+    throw new ApiError('Linking bars works on the live site, not in demo mode.');
+  }
+  async linkRequests(): Promise<LinkRequest[]> {
+    return [];
+  }
+  async decideLink(): Promise<void> {
+    throw new ApiError('Linking bars works on the live site, not in demo mode.');
   }
   async listPlayers() {
     return (await this.store.listPlayers()).map((p) => ({ id: p.id, display_name: p.display_name, avatar: p.avatar ?? null }));
