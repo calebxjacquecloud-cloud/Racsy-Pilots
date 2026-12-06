@@ -10,6 +10,8 @@ look, and its own data, all from this one codebase and one Supabase project ("Ra
 
 ## Adding a venue
 
+Live bars: Charlie's (`charlies`, schema `public`), BUDDIES (`buddies`), Velvet Banjo (`velvetbanjo`).
+
 1. **Brand:** add a profile to `src/brands.ts` (name, address, times, wording, colors, logo),
    its logo images to `public/assets/`, and its app icons to `brands/<id>/`
    (`favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).
