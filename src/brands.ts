@@ -144,7 +144,50 @@ const buddies: Brand = {
   },
 };
 
-export const BRANDS: Record<string, Brand> = { charlies, buddies };
+const velvetbanjo: Brand = {
+  id: 'velvetbanjo',
+  bar: 'Velvet Banjo',
+  city: 'Denver',
+  event: 'Sunday Pool Tournament',
+  eventShort: 'Sunday Pool',
+  address: '741 E Colfax Ave, Denver, CO 80203',
+  schedule: 'Every Sunday',
+  registrationLabel: 'Signups',
+  registration: '4:00pm',
+  start: '5:00pm',
+  weekday: 0,
+  weekdayName: 'Sunday',
+  details: '$5 entry includes one draft beer · All entry fees return to players as winnings',
+  storagePrefix: 'velvetbanjo',
+  appName: 'Velvet Banjo Sunday Pool',
+  appShortName: 'Velvet Banjo Pool',
+  description: 'Live bracket, check-in, stats and leaderboard for the Sunday Pool Tournament at Velvet Banjo Denver.',
+  defaultFormat: 'single',
+  secondBracket: 'Losers',
+  logo: { kind: 'badge', src: '/assets/velvetbanjo-badge.png', alt: 'Velvet Banjo', wordmark: 'VELVET BANJO' },
+  tagline: 'Sunday Pool · Signups 4:00pm · Tournament 5:00pm',
+  headerSub: 'Sunday Pool',
+  homeNote: 'See you Sunday. Signups start at 4:00pm.',
+  newTournamentLabel: 'New Sunday Tournament',
+  footer: 'Velvet Banjo · 741 E Colfax Ave, Denver, CO 80203 · Sundays: signups 4:00pm, tournament 5:00pm',
+  colors: {
+    bg: '#0f0c0a',
+    surface: '#1a1512',
+    'surface-2': '#241d18',
+    'surface-3': '#30271f',
+    line: '#43372c',
+    ink: '#fbf4ea',
+    muted: '#c9b8a3',
+    faint: '#8a7866',
+    brand: '#f6904e',
+    'brand-dark': '#c4612a',
+    sky: '#7cc4c4',
+    'primary-bg': '#f6904e',
+    'primary-ink': '#000000',
+  },
+};
+
+export const BRANDS: Record<string, Brand> = { charlies, buddies, velvetbanjo };
 
 /** Brand id from VITE_BRAND: blank = charlies; an unknown id stops the app instead of showing another bar. */
 export function resolveBrandId(raw: string | undefined): string {

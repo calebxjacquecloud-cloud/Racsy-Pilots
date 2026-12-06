@@ -15,6 +15,7 @@ describe('brands', () => {
   it('keeps each live bar’s saved-session prefix and bracket name', () => {
     expect(BRANDS.charlies.storagePrefix).toBe('charlies-bse');
     expect(BRANDS.buddies.storagePrefix).toBe('buddies');
+    expect(BRANDS.velvetbanjo.storagePrefix).toBe('velvetbanjo');
     expect(secondBracketTitle(BRANDS.charlies)).toBe('Losers Bracket');
     expect(secondBracketTitle(BRANDS.buddies)).toBe('Redemption Bracket');
   });
