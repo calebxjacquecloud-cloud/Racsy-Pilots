@@ -1,0 +1,158 @@
+/**
+ * Racsy! Pilots: one app, one profile per bar. A Netlify site picks its bar with VITE_BRAND
+ * (blank = charlies) and its database schema with VITE_SUPABASE_SCHEMA. To add a venue: add a
+ * profile here, its logos to public/assets, its icons to brands/<id>/, then create its schema
+ * with supabase/venue_schema.sql.
+ *
+ * Plain data only: this file is read by the website, the Netlify functions and vite.config.ts.
+ */
+export type BracketFormat = 'double' | 'single';
+
+export type BrandLogo =
+  /** A wide logo image, optionally with a hashtag image to its right (Charlie's). */
+  | { kind: 'wordmark'; src: string; alt: string; hashtag?: { src: string; alt: string } }
+  /** A round badge image with the bar's name set in type beside it (BUDDIES). */
+  | { kind: 'badge'; src: string; alt: string; wordmark: string };
+
+export interface Brand {
+  id: string;
+  bar: string;
+  city: string;
+  event: string;
+  /** Short label used in tournament names: "<eventShort> · Dec 4". */
+  eventShort: string;
+  address: string;
+  schedule: string;
+  /** What the half hour before the start is called ("Registration", "Practice"). */
+  registrationLabel: string;
+  registration: string;
+  start: string;
+  /** Day of the week the tournament runs (0 = Sunday ... 6 = Saturday). */
+  weekday: number;
+  weekdayName: string;
+  details: string;
+  hostedBy?: string;
+  /** Prefix for saved browser data and host sessions. Never change it for a live bar. */
+  storagePrefix: string;
+  appName: string;
+  appShortName: string;
+  description: string;
+  /** Format new tournaments start with. */
+  defaultFormat: BracketFormat;
+  /** Name of the second bracket in double elimination. */
+  secondBracket: 'Losers' | 'Redemption';
+  logo: BrandLogo;
+  /** Line shown under the logo on the home page and TV (optional). */
+  tagline?: string;
+  /** Small label under the badge wordmark in the header (badge logos only). */
+  headerSub?: string;
+  /** Extra line on the home page when nothing is scheduled (optional). */
+  homeNote?: string;
+  /** "New Tournament" button label. */
+  newTournamentLabel: string;
+  footer: string;
+  /** Theme colors (CSS custom properties without the leading --color-). */
+  colors: Record<string, string>;
+}
+
+const charlies: Brand = {
+  id: 'charlies',
+  bar: "Charlie's",
+  city: 'Denver',
+  event: 'Big Stick Energy',
+  eventShort: 'Big Stick Energy',
+  address: '900 E. Colfax Ave, Denver, CO 80218 · 21+',
+  schedule: 'Last Wednesday of every month',
+  registrationLabel: 'Registration',
+  registration: '6:30pm',
+  start: '7:00pm',
+  weekday: 3,
+  weekdayName: 'Wednesday',
+  details: '$5 buy-in · 1 vs 1 · 1st & 2nd place win cash & gift cards',
+  hostedBy: 'MJ',
+  storagePrefix: 'charlies-bse',
+  appName: "Charlie's Big Stick Energy",
+  appShortName: 'Big Stick Energy',
+  description: "Live bracket, check-in, stats and leaderboard for Big Stick Energy, the pool tournament at Charlie's Denver.",
+  defaultFormat: 'single',
+  secondBracket: 'Losers',
+  logo: {
+    kind: 'wordmark',
+    src: '/assets/charlies-logo.png',
+    alt: "Charlie's Denver",
+    hashtag: { src: '/assets/always-a-party.png', alt: '#AlwaysAParty' },
+  },
+  newTournamentLabel: 'New Tournament',
+  footer: "Charlie's Denver · 900 E. Colfax Ave, Denver, CO 80218 · 21+",
+  colors: {
+    bg: '#070d1f',
+    surface: '#0e1832',
+    'surface-2': '#142244',
+    'surface-3': '#1c2e5a',
+    line: '#29407a',
+    ink: '#f5f8ff',
+    muted: '#a3b2d6',
+    faint: '#6578a6',
+    brand: '#2563eb',
+    'brand-dark': '#1d3fb0',
+    sky: '#5ab8ff',
+    'primary-bg': '#2563eb',
+    'primary-ink': '#ffffff',
+  },
+};
+
+const buddies: Brand = {
+  id: 'buddies',
+  bar: 'BUDDIES',
+  city: 'Denver',
+  event: 'Thursday Pool',
+  eventShort: 'Thursday Pool',
+  address: '504 E Colfax Ave, Denver, CO 80203',
+  schedule: 'Every Thursday',
+  registrationLabel: 'Practice',
+  registration: '6:30pm',
+  start: '7:00pm',
+  weekday: 4,
+  weekdayName: 'Thursday',
+  details: 'Double elimination',
+  storagePrefix: 'buddies',
+  appName: 'BUDDIES Thursday Pool',
+  appShortName: 'BUDDIES Pool',
+  description: 'Live bracket, stats and leaderboard for the BUDDIES Thursday pool tournament.',
+  defaultFormat: 'double',
+  secondBracket: 'Redemption',
+  logo: { kind: 'badge', src: '/assets/buddies-badge.png', alt: 'BUDDIES', wordmark: 'BUDDIES' },
+  tagline: 'Thursday Pool · Practice 6:30pm · Tournament 7:00pm',
+  headerSub: 'Thursday Pool',
+  homeNote: 'See you Thursday at 7:00pm.',
+  newTournamentLabel: 'New Thursday Tournament',
+  footer: 'BUDDIES · 504 E Colfax Ave, Denver, CO 80203 · Thursdays: practice 6:30pm, tournament 7:00pm',
+  colors: {
+    bg: '#0b0f17',
+    surface: '#131a26',
+    'surface-2': '#1b2433',
+    'surface-3': '#243045',
+    line: '#2c3a50',
+    ink: '#f4f7fb',
+    muted: '#9aa8bd',
+    faint: '#64748b',
+    brand: '#22c55e',
+    'brand-dark': '#15803d',
+    sky: '#38bdf8',
+    'primary-bg': '#22c55e',
+    'primary-ink': '#000000',
+  },
+};
+
+export const BRANDS: Record<string, Brand> = { charlies, buddies };
+
+/** Brand id from VITE_BRAND: blank = charlies; an unknown id stops the app instead of showing another bar. */
+export function resolveBrandId(raw: string | undefined): string {
+  const id = (raw ?? '').trim().replace(/^["']+|["']+$/g, '').trim().toLowerCase();
+  if (!id) return 'charlies';
+  if (!BRANDS[id]) throw new Error(`VITE_BRAND is "${raw}", which isn't a known bar. Use one of: ${Object.keys(BRANDS).join(', ')}.`);
+  return id;
+}
+
+/** "Losers Bracket" / "Redemption Bracket". */
+export const secondBracketTitle = (b: Brand) => `${b.secondBracket} Bracket`;

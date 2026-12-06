@@ -1,5 +1,5 @@
 import type { Backend } from './backend';
-import { readSupabaseConfig } from './config';
+import { readSupabaseConfig, supabaseSchema } from './config';
 import { DemoBackend } from './demoBackend';
 import { SupabaseBackend } from './supabaseBackend';
 
@@ -11,7 +11,7 @@ export let configProblem: string | null = problem;
 function makeBackend(): Backend {
   if (!config) return new DemoBackend();
   try {
-    return new SupabaseBackend(config.url, config.key);
+    return new SupabaseBackend(config.url, config.key, supabaseSchema(import.meta.env.VITE_SUPABASE_SCHEMA));
   } catch (e) {
     configProblem = `Could not connect to Supabase: ${(e as Error).message}`;
     return new DemoBackend();

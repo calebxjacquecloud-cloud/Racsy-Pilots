@@ -7,46 +7,77 @@ import { BRAND } from '../brand';
 
 // ------------------------------------------------------------------- Logo
 
-/** Charlie's Denver logo (rainbow script). Size it with a height class, e.g. "h-12". Falls back to script text if the image is missing. */
-export function Wordmark({ className = 'h-10' }: { className?: string }) {
+type MarkSize = 'header' | 'hero' | 'gate' | 'tv' | 'tvHeader' | 'crash';
+
+// Class names are written out in full so Tailwind keeps them.
+const WORDMARK_SIZES: Record<MarkSize, { word: string; tag: string; gap: string }> = {
+  header: { word: 'h-8', tag: 'h-4', gap: 'gap-3' },
+  hero: { word: 'h-16 sm:h-28', tag: 'h-5 sm:h-10 lg:h-12', gap: 'gap-3 sm:gap-6' },
+  gate: { word: 'h-16', tag: 'h-5', gap: 'gap-3' },
+  tv: { word: 'h-56', tag: 'h-20', gap: 'gap-12' },
+  tvHeader: { word: 'h-20', tag: 'h-10', gap: 'gap-6' },
+  crash: { word: 'h-12', tag: '', gap: '' },
+};
+const BADGE_SIZES: Record<MarkSize, { badge: string; word: string; layout: string }> = {
+  header: { badge: 'h-9 w-9', word: 'text-lg', layout: 'flex-row gap-3' },
+  hero: { badge: 'h-28 w-28 sm:h-32 sm:w-32', word: 'text-5xl sm:text-6xl', layout: 'flex-col sm:flex-row gap-4' },
+  gate: { badge: 'h-24 w-24', word: 'text-3xl', layout: 'flex-col gap-4' },
+  tv: { badge: 'h-40 w-40', word: 'text-7xl', layout: 'flex-col gap-6' },
+  tvHeader: { badge: 'h-20 w-20', word: 'text-5xl', layout: 'flex-row gap-5' },
+  crash: { badge: 'h-12 w-12', word: '', layout: '' },
+};
+
+function LogoImage({ src, alt, className, fallback }: { src: string; alt: string; className: string; fallback: ReactNode }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return <span className="text-4xl font-script leading-none text-white">{BRAND.bar}</span>;
-  return (
-    <img
-      src="/assets/charlies-logo.png"
-      alt={`${BRAND.bar} ${BRAND.city}`}
-      className={`${className} w-auto max-w-full object-contain select-none`}
-      onError={() => setFailed(true)}
-      draggable={false}
-    />
-  );
+  if (failed) return <>{fallback}</>;
+  return <img src={src} alt={alt} className={className} onError={() => setFailed(true)} draggable={false} />;
 }
 
-/** #AlwaysAParty hashtag. Size it with a height class, e.g. "h-6". Hides itself if the image is missing. */
-export function Hashtag({ className = 'h-6' }: { className?: string }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
-  return (
-    <img
-      src="/assets/always-a-party.png"
-      alt="#AlwaysAParty"
-      className={`${className} w-auto max-w-full object-contain select-none`}
-      onError={() => setFailed(true)}
-      draggable={false}
+/** This bar's logo at a given size: a wide logo (+ hashtag) or a round badge with the bar name. */
+export function BrandMark({ size, sub }: { size: MarkSize; sub?: ReactNode }) {
+  const logo = BRAND.logo;
+  if (logo.kind === 'wordmark') {
+    const z = WORDMARK_SIZES[size];
+    const word = (
+      <LogoImage
+        src={logo.src}
+        alt={logo.alt}
+        className={`${z.word} w-auto max-w-full object-contain select-none`}
+        fallback={<span className="text-4xl font-script leading-none text-white">{BRAND.bar}</span>}
+      />
+    );
+    if (size === 'crash' || !logo.hashtag) return word;
+    return (
+      <div className={`flex items-center justify-center ${z.gap}`}>
+        {word}
+        <LogoImage src={logo.hashtag.src} alt={logo.hashtag.alt} className={`${z.tag} w-auto max-w-full object-contain select-none`} fallback={null} />
+      </div>
+    );
+  }
+  const z = BADGE_SIZES[size];
+  const badge = (
+    <LogoImage
+      src={logo.src}
+      alt={logo.alt}
+      className={`${z.badge} rounded-full shrink-0`}
+      fallback={<div className={`${z.badge} grid place-items-center rounded-full bg-white text-black font-black`} aria-label={logo.alt}>{logo.wordmark.slice(0, 1)}</div>}
     />
   );
-}
-
-/** The Charlie's Denver logo with #AlwaysAParty to its right. */
-export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' | 'xl' }) {
-  const word = { sm: 'h-8', md: 'h-11', lg: 'h-16', xl: 'h-28' }[size];
-  const tag = { sm: 'h-4', md: 'h-5', lg: 'h-7', xl: 'h-10' }[size];
+  if (size === 'crash') return badge;
   return (
-    <div className="flex items-center gap-3">
-      <Wordmark className={word} />
-      <Hashtag className={tag} />
+    <div className={`flex items-center ${z.layout}`}>
+      {badge}
+      <div className="flex flex-col gap-1">
+        <span className={`${z.word} font-black tracking-[0.18em] leading-none`}>{logo.wordmark}</span>
+        {sub && <span className="text-xs font-semibold uppercase tracking-widest text-muted">{sub}</span>}
+      </div>
     </div>
   );
+}
+
+/** Header logo. */
+export function Logo() {
+  return <BrandMark size="header" sub={BRAND.headerSub} />;
 }
 
 // ------------------------------------------------------- Connection status

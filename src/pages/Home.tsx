@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Hashtag, Spinner, Wordmark } from '../components/ui';
+import { BrandMark, Spinner } from '../components/ui';
 import { backend } from '../data';
 import { useLive } from '../hooks/data';
 import { useStats } from '../hooks/stats';
@@ -20,10 +20,8 @@ export function Home() {
   return (
     <div className="space-y-8">
       <section className="flex flex-col items-center text-center gap-3 py-4">
-        <div className="flex items-center justify-center gap-3 sm:gap-6">
-          <Wordmark className="h-16 sm:h-28" />
-          <Hashtag className="h-5 sm:h-10 lg:h-12" />
-        </div>
+        <BrandMark size="hero" />
+        {BRAND.tagline && <p className="text-lg text-muted">{BRAND.tagline}</p>}
       </section>
 
       {tournaments.loading && <Spinner />}
@@ -61,6 +59,7 @@ export function Home() {
       {!tournaments.loading && live.length === 0 && drafts.length === 0 && (
         <section className="card p-6 text-center">
           <h2 className="text-2xl font-black">No tournament running right now</h2>
+          {BRAND.homeNote && <p className="text-muted mt-1">{BRAND.homeNote}</p>}
         </section>
       )}
 

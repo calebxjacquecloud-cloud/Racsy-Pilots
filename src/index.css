@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Charlie's Big Stick Energy: deep navy with royal blue, pool-felt green for "live". */
+  /* Defaults are Charlie's colors; src/main.tsx applies the site's own bar colors from src/brands.ts. */
   --color-bg: #070d1f;
   --color-surface: #0e1832;
   --color-surface-2: #142244;
@@ -18,6 +18,9 @@
   --color-ember: #fb923c;
   --color-danger: #f87171;
   --color-sky: #5ab8ff;
+  /* Main button. Each bar's colors are applied over these at start-up (src/brands.ts). */
+  --color-primary-bg: #2563eb;
+  --color-primary-ink: #ffffff;
   --font-script: "Yellowtail", cursive;
   --font-display: "Bowlby One", "Arial Black", sans-serif;
   --font-condensed: "Bebas Neue", "Arial Narrow", sans-serif;
@@ -65,7 +68,7 @@
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-12 font-bold text-base select-none transition active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none;
 }
 @utility btn-primary {
-  @apply btn bg-brand text-white;
+  @apply btn bg-primary-bg text-primary-ink;
 }
 /* "BIG STICK ENERGY" lettering: heavy white with a royal-blue outline and drop shadow. */
 @utility event-title {

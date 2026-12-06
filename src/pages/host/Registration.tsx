@@ -1,3 +1,4 @@
+import { SECOND_BRACKET } from '../../brand';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MAX_PLAYERS, MIN_PLAYERS, nextPowerOfTwo } from '../../engine';
@@ -196,7 +197,7 @@ export function Registration({ t, host, refresh }: { t: LiveTournament; host: Ho
         {(tour.settings.format ?? 'double') === 'double' && (
           <Toggle
             label="Grand final bracket reset"
-            hint="If the losers-bracket champ wins the final, play one more"
+            hint={`If the ${SECOND_BRACKET} champ wins the final, play one more`}
             checked={tour.settings.grandFinalReset}
             onChange={(v) => setSettings({ grandFinalReset: v })}
           />

@@ -1,12 +1,14 @@
 import type { Context } from '@netlify/functions';
 import { PRESETS } from '../../src/shared/avatars';
 import { AppError } from '../../src/shared/util';
+import { avatarBucket } from '../../src/data/config';
+import { dbSchema } from '../lib/env';
 import { clientIp, errorResponse, json, makeService } from '../lib/http';
 
 const WINDOW_MINUTES = 10;
 const MAX_PER_WINDOW = 20;
 const MAX_BYTES = 256 * 1024;
-const BUCKET = 'avatars';
+const BUCKET = avatarBucket(dbSchema());
 
 /** JPEG, PNG or WebP by their file signatures. */
 function imageType(bytes: Buffer): string | null {

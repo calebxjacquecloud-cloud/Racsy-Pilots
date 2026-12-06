@@ -1,25 +1,25 @@
+import { BRANDS, resolveBrandId, secondBracketTitle } from './brands';
+
 /**
- * Everything specific to Charlie's Big Stick Energy night lives here, so the
- * rest of the app stays bar-neutral. Change times or wording in one place.
+ * This site's bar. The website reads VITE_BRAND at build time; Netlify functions read it at run
+ * time. Blank means Charlie's, which keeps the original site working without the setting.
  */
-export const BRAND = {
-  bar: "Charlie's",
-  city: 'Denver',
-  event: 'Big Stick Energy',
-  /** Short label under the logo and in titles. */
-  eventShort: 'Big Stick Energy',
-  address: '900 E. Colfax Ave, Denver, CO 80218 · 21+',
-  schedule: 'Last Wednesday of every month',
-  registration: '6:30pm',
-  start: '7:00pm',
-  /** Day of the week the tournament runs (0 = Sunday ... 3 = Wednesday). */
-  weekday: 3,
-  weekdayName: 'Wednesday',
-  details: '$5 buy-in · 1 vs 1 · 1st & 2nd place win cash & gift cards',
-  hostedBy: 'MJ',
-  /** Prefix for this app's saved browser data, so it never mixes with another app. */
-  storagePrefix: 'charlies-bse',
-} as const;
+const env = (import.meta as { env?: Record<string, string | undefined> }).env;
+const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+const raw = env?.VITE_BRAND ?? proc?.env?.VITE_BRAND;
+
+/** A setup mistake in VITE_BRAND (the app shows it instead of running), or null. */
+export let BRAND_PROBLEM: string | null = null;
+let id = 'charlies';
+try {
+  id = resolveBrandId(raw);
+} catch (e) {
+  BRAND_PROBLEM = (e as Error).message;
+}
+export const BRAND = BRANDS[id];
 
 /** "Registration 6:30pm · Tournament 7:00pm" */
-export const TIMES = `Registration ${BRAND.registration} · Tournament ${BRAND.start}`;
+export const TIMES = `${BRAND.registrationLabel} ${BRAND.registration} · Tournament ${BRAND.start}`;
+
+/** "Losers Bracket" / "Redemption Bracket" */
+export const SECOND_BRACKET = secondBracketTitle(BRAND);

@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { BRAND } from '../brand';
 
 /** Full-page error message used instead of a blank screen. No dependencies on app state. */
 export function CrashScreen({ title, message, setup }: { title: string; message: string; setup?: boolean }) {
@@ -6,7 +7,7 @@ export function CrashScreen({ title, message, setup }: { title: string; message:
     <div className="min-h-dvh grid place-items-center p-6 bg-bg text-ink">
       <div className="max-w-lg w-full rounded-2xl border border-danger/50 bg-surface p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <img src="/assets/charlies-logo.png" alt="Charlie's" className="h-12 w-auto" />
+          <img src={BRAND.logo.src} alt={BRAND.logo.alt} className={BRAND.logo.kind === 'badge' ? 'h-12 w-12 rounded-full' : 'h-12 w-auto'} />
           <h1 className="text-2xl font-black">{title}</h1>
         </div>
         <p className="rounded-xl bg-danger/10 p-4 font-semibold text-danger break-words">{message}</p>
