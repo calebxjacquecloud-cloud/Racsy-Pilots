@@ -17,7 +17,9 @@ look, and its own data, all from this one codebase and one Supabase project ("Ra
    SQL editor, then add `<id>` under Integrations → Data API → Settings → Exposed schemas.
 3. **Site:** create a Netlify site from this repo with the same Supabase settings as the others,
    plus `VITE_BRAND=<id>`, `VITE_SUPABASE_SCHEMA=<id>` and its own `HOST_PIN`.
-4. Check `https://<site>/.netlify/functions/health`: every line ✅.
+4. **All bars:** add the venue to the cross-bar leaderboard:
+   `insert into public.pilots_venues (schema_name, brand, name, sort) values ('<id>', '<brand id>', '<Bar name>', <n>);`
+5. Check `https://<site>/.netlify/functions/health`: every line ✅.
 
 Both settings fail safe: a value the app can't read shows a setup error instead of another
 bar's look or data.
