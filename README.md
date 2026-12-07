@@ -35,7 +35,7 @@ Last Wednesday of every month · Registration 6:30pm · Tournament 7:00pm · $5 
 
 - **Players check themselves in** by scanning a QR code on the TV. Returning players tap their name; new players add theirs.
 - **Host dashboard** on the bar's iPad: watch check-ins arrive, start the bracket, tap winners, choose which match plays next.
-- **TV mode**: a live check-in board before the start, then the full bracket with **On Table** / **Up Next** and a QR code players scan to see their stats.
+- **TV mode**: a live check-in board before the start, then the bracket on the left 80% of the screen and a fixed side panel with **On Table** / **Up Next** and a QR code players scan to see their stats. The bracket fits the screen and can be zoomed (see below); the side panel never moves.
 - **Player pages** on phones: next opponent, matches until they're up, tonight's and all-time stats, and their picture (pixel character, pool ball, or photo).
 - **Single or double elimination** (chosen per tournament, single by default) with byes, grand-final bracket reset, undo, corrections, withdrawals, late entries and "undo start".
 - **Stats over time**: leaderboard (all-time and by season), titles, win %, streaks, month-by-month history.
@@ -109,6 +109,7 @@ You need three accounts: **GitHub** (holds this code), **Supabase** (the databas
 - **iPad:** Safari → `https://YOUR-SITE.netlify.app/host` → Share → **Add to Home Screen**. Open it from the icon and enter the PIN (it stays signed in for 12 hours). Settings → Display → Auto-Lock → Never during the tournament.
 - **TV, option A (AirPlay):** Control Center → **Screen Mirroring** → the TV, then tap **📺 TV Mode**.
 - **TV, option B (smart TV browser or a laptop on the TV):** open **`https://YOUR-SITE.netlify.app/tv`** and bookmark it. It always shows the current tournament and switches by itself every month.
+- **Zooming the TV bracket:** on the host page tap **🔍 TV Zoom** for zoom in/out, arrows and **Fit all** (works with option B). With AirPlay, pinch and drag the bracket on the iPad; double-tap fits it again. A keyboard or TV remote also works: **+** / **−** zoom, arrows move, **0** fits.
 
 ### Optional: demo data
 

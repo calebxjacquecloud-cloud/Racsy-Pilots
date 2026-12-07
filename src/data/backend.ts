@@ -1,5 +1,6 @@
 import type { AllBarsData, LinkRequest } from '../shared/allBars';
 import type { HostAction } from '../shared/service';
+import type { TvCommand } from '../shared/tvZoom';
 import type { PublicPlayer, Season, StatsData, Tournament, TournamentBundle } from '../shared/model';
 import { BRAND } from '../brand';
 
@@ -33,11 +34,21 @@ export interface Backend {
   subscribe(scope: string, onChange: () => void): () => void;
   onStatus(cb: (s: ConnectionStatus) => void): () => void;
 
+  /** TV screen: zoom/pan commands from the host's remote for this tournament. */
+  onTvCommand(tournamentId: string, cb: (cmd: TvCommand) => void): () => void;
+  /** Host's remote: opens a line to the TV showing this tournament. Close it when done. */
+  tvRemote(tournamentId: string): TvRemoteLink;
+
   // Host only.
   login(pin: string): Promise<void>;
   logout(): void;
   hasHostSession(): boolean;
   host<T = unknown>(action: HostAction, payload?: unknown): Promise<T>;
+}
+
+export interface TvRemoteLink {
+  send(cmd: TvCommand): void;
+  close(): void;
 }
 
 export interface CheckInResult {

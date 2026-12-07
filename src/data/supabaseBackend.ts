@@ -2,8 +2,9 @@ import { createClient, type RealtimeChannel, type SupabaseClient } from '@supaba
 import type { EngineEvent } from '../engine';
 import type { AllBarsData, LinkRequest } from '../shared/allBars';
 import type { HostAction } from '../shared/service';
+import { isCommand, type TvCommand } from '../shared/tvZoom';
 import type { Entrant, MatchRow, PublicPlayer, Season, StatsData, Tournament, TournamentBundle } from '../shared/model';
-import { ApiError, session, StatusHub, type Backend, type CheckInResult } from './backend';
+import { ApiError, session, StatusHub, type Backend, type CheckInResult, type TvRemoteLink } from './backend';
 
 /** Production backend: reads straight from Supabase, writes through Netlify Functions. */
 export class SupabaseBackend implements Backend {
@@ -195,6 +196,38 @@ export class SupabaseBackend implements Backend {
 
   onStatus(cb: (s: 'online' | 'reconnecting' | 'offline') => void) {
     return this.hub.on(cb);
+  }
+
+  /** One Realtime broadcast topic per bar and tournament; nothing is stored in the database. */
+  private tvTopic(tournamentId: string) {
+    return `tv-${this.schema}-${tournamentId}`;
+  }
+
+  onTvCommand(tournamentId: string, cb: (cmd: TvCommand) => void) {
+    const channel = this.db
+      .channel(this.tvTopic(tournamentId))
+      .on('broadcast', { event: 'cmd' }, (msg) => {
+        if (isCommand(msg.payload)) cb(msg.payload);
+      })
+      .subscribe();
+    return () => void this.db.removeChannel(channel);
+  }
+
+  tvRemote(tournamentId: string): TvRemoteLink {
+    const channel = this.db.channel(this.tvTopic(tournamentId));
+    let ready = false;
+    const queued: TvCommand[] = [];
+    channel.subscribe((status) => {
+      ready = status === 'SUBSCRIBED';
+      if (ready) queued.splice(0).forEach((c) => void channel.send({ type: 'broadcast', event: 'cmd', payload: c }));
+    });
+    return {
+      send: (c) => {
+        if (ready) void channel.send({ type: 'broadcast', event: 'cmd', payload: c });
+        else queued.push(c);
+      },
+      close: () => void this.db.removeChannel(channel),
+    };
   }
 
   async login(pin: string) {
