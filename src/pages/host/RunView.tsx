@@ -15,6 +15,7 @@ import { formatDate } from '../../shared/util';
 import type { useHostData } from './HostTournament';
 import { PlayerPicker } from './PlayerPicker';
 import { TvHelpModal } from './TvHelpModal';
+import { TvRemoteModal } from './TvRemoteModal';
 
 type HostData = ReturnType<typeof useHostData>;
 type Tab = 'matches' | 'bracket' | 'players';
@@ -39,6 +40,7 @@ export function RunView({ t, host, refresh }: { t: LiveTournament; host: HostDat
   const [matchOpen, setMatchOpen] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tvOpen, setTvOpen] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const { run, busy } = useHostAction();
   const toast = useToast();
   const confirm = useConfirm();
@@ -118,6 +120,9 @@ export function RunView({ t, host, refresh }: { t: LiveTournament; host: HostDat
           <button className="btn-secondary" onClick={() => setSettingsOpen(true)}>
             ⚙︎ Settings
           </button>
+          <button className="btn-secondary" onClick={() => setZoomOpen(true)}>
+            🔍 TV Zoom
+          </button>
           <button className="btn-gold" onClick={() => setTvOpen(true)}>
             📺 TV Mode
           </button>
@@ -162,6 +167,7 @@ export function RunView({ t, host, refresh }: { t: LiveTournament; host: HostDat
         refresh={refresh}
       />
       <TvHelpModal open={tvOpen} onClose={() => setTvOpen(false)} onStart={goTv} />
+      <TvRemoteModal open={zoomOpen} onClose={() => setZoomOpen(false)} tournamentId={tour.id} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} t={t} refresh={refresh} />
     </div>
   );

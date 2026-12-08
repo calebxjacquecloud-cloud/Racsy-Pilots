@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Bracket } from '../components/Bracket';
-import { FitToScreen } from '../components/FitToScreen';
+import { ZoomableFit } from '../components/ZoomableFit';
 import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen } from '../components/fullscreen';
 import { QR } from '../components/QR';
 import { Avatar } from '../components/Avatar';
@@ -12,6 +12,7 @@ import { useLive, useTournament } from '../hooks/data';
 import { useWakeLock } from '../hooks/wakeLock';
 import type { BracketState } from '../engine';
 import type { PublicPlayer } from '../shared/model';
+import type { TvCommand } from '../shared/tvZoom';
 import { formatDate } from '../shared/util';
 import { BRAND } from '../brand';
 
@@ -50,6 +51,7 @@ export function TvPage({ tournamentId }: { tournamentId?: string }) {
   const [chrome, setChrome] = useState(true);
   const [fs, setFs] = useState(isFullscreen());
   useWakeLock();
+  const onRemote = useCallback((cb: (cmd: TvCommand) => void) => (id ? backend.onTvCommand(id, cb) : () => {}), [id]);
 
   useEffect(() => {
     document.title = `${BRAND.event} · TV`;
@@ -79,45 +81,50 @@ export function TvPage({ tournamentId }: { tournamentId?: string }) {
 
   return (
     <div className="h-dvh w-screen overflow-hidden bg-bg flex flex-col select-none" onPointerDown={() => setChrome(true)}>
-      <header className="flex items-center justify-between gap-6 px-8 py-4 border-b border-line">
-        <div className="flex items-center gap-5">
-          <div>
-            <BrandMark size="tvHeader" />
-            <div className="text-xl font-bold text-muted mt-1 uppercase tracking-widest">
-              {BRAND.logo.kind === 'badge' && `${BRAND.event} · `}
-              {formatDate(tour.date, { weekday: 'long', month: 'long', day: 'numeric' })}
+      {tour.status === 'draft' || !state ? (
+        <>
+          <header className="flex items-center justify-between gap-6 px-8 py-4 border-b border-line">
+            <div className="flex items-center gap-5">
+              <div>
+                <BrandMark size="tvHeader" />
+                <div className="text-xl font-bold text-muted mt-1 uppercase tracking-widest">
+                  {BRAND.logo.kind === 'badge' && `${BRAND.event} · `}
+                  {formatDate(tour.date, { weekday: 'long', month: 'long', day: 'numeric' })}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <ConnectionPill />
+              <span className="chip bg-sky text-black text-2xl px-5 py-2">Starting soon</span>
+            </div>
+          </header>
+          <CheckInBoard
+            names={[...bundle.entrants].sort((x, y) => x.created_at.localeCompare(y.created_at)).map((e) => ({ id: e.player_id, name: name(e.player_id) }))}
+            url={`${location.origin}/t/${tour.id}/checkin`}
+          />
+        </>
+      ) : (
+        // Bracket on the left 80% (zoomable), a fixed panel on the right 20%.
+        <div className="flex-1 min-h-0 grid grid-cols-[minmax(0,4fr)_minmax(240px,1fr)]">
+          <div className="relative min-h-0 min-w-0">
+            {state.complete ? (
+              <div className="h-full min-h-0 grid grid-cols-[minmax(0,1.1fr)_1fr] gap-6 p-6">
+                <div className="flex items-center"><div className="w-full"><ChampionCard state={state} name={name} tv /></div></div>
+                <ZoomableFit className="min-h-0 h-full" subscribe={onRemote}>
+                  <Bracket state={state} name={name} mode="tv" />
+                </ZoomableFit>
+              </div>
+            ) : (
+              <ZoomableFit className="min-h-0 h-full p-4 pb-12" maxScale={1.8} subscribe={onRemote}>
+                <Bracket state={state} name={name} mode="tv" />
+              </ZoomableFit>
+            )}
+            <div className="absolute top-3 right-3">
+              <ConnectionPill />
             </div>
           </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <ConnectionPill />
-          {tour.status === 'live' && <span className="chip bg-felt text-black text-2xl px-5 py-2 pulse-live">● LIVE</span>}
-          {tour.status === 'complete' && <span className="chip bg-gold text-black text-2xl px-5 py-2">FINAL</span>}
-          {tour.status === 'draft' && <span className="chip bg-sky text-black text-2xl px-5 py-2">Starting soon</span>}
-        </div>
-      </header>
-
-      {tour.status === 'draft' || !state ? (
-        <CheckInBoard
-          names={[...bundle.entrants].sort((x, y) => x.created_at.localeCompare(y.created_at)).map((e) => ({ id: e.player_id, name: name(e.player_id) }))}
-          url={`${location.origin}/t/${tour.id}/checkin`}
-        />
-      ) : (
-        <div className="flex-1 min-h-0 grid grid-cols-[1fr_minmax(320px,26%)]">
-          {state.complete ? (
-            <div className="min-h-0 grid grid-cols-[minmax(0,1.1fr)_1fr] gap-6 p-6">
-              <div className="flex items-center"><div className="w-full"><ChampionCard state={state} name={name} tv /></div></div>
-              <FitToScreen className="min-h-0 h-full">
-                <Bracket state={state} name={name} mode="tv" />
-              </FitToScreen>
-            </div>
-          ) : (
-            <FitToScreen className="min-h-0 h-full p-4 pb-12" maxScale={1.8}>
-              <Bracket state={state} name={name} mode="tv" />
-            </FitToScreen>
-          )}
           {/* Bottom padding keeps the QR code clear of Netlify's corner badge. */}
-          <aside className="min-h-0 border-l border-line p-5 pb-24 flex flex-col gap-[1.6vh] overflow-hidden">
+          <aside className="min-h-0 border-l border-line p-[1.2vw] pb-24 flex flex-col gap-[1.6vh] overflow-hidden">
             {!state.complete && <OnTable state={state} name={name} players={bundle.players} />}
             {!state.complete && <UpNext state={state} name={name} />}
             <QrPanel url={findUrl} compact={!state.complete && state.onTable.length > 1} />

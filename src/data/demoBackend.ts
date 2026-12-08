@@ -2,7 +2,8 @@ import { MemoryStore, emptyData, type MemoryData } from '../shared/memoryStore';
 import { Service, dispatch, loadBundle, type HostAction } from '../shared/service';
 import { seedDemoData } from '../shared/seed';
 import { AppError, todayAtBar } from '../shared/util';
-import { ApiError, session, StatusHub, type Backend } from './backend';
+import { ApiError, session, StatusHub, type Backend, type TvRemoteLink } from './backend';
+import { isCommand, type TvCommand } from '../shared/tvZoom';
 import { BRAND } from '../brand';
 import { computeStats } from '../shared/stats';
 import type { AllBarsData, LinkRequest } from '../shared/allBars';
@@ -130,6 +131,27 @@ export class DemoBackend implements Backend {
   }
   onStatus(cb: (s: 'online' | 'reconnecting' | 'offline') => void) {
     return this.hub.on(cb);
+  }
+
+  // The TV remote works between tabs on the same device, like the rest of demo mode.
+  onTvCommand(tournamentId: string, cb: (cmd: TvCommand) => void) {
+    let ch: BroadcastChannel | null = null;
+    try {
+      ch = new BroadcastChannel(`${KEY}-tv-${tournamentId}`);
+      ch.onmessage = (e) => isCommand(e.data) && cb(e.data);
+    } catch {
+      // no BroadcastChannel: the remote doesn't reach other tabs
+    }
+    return () => ch?.close();
+  }
+  tvRemote(tournamentId: string): TvRemoteLink {
+    let ch: BroadcastChannel | null = null;
+    try {
+      ch = new BroadcastChannel(`${KEY}-tv-${tournamentId}`);
+    } catch {
+      // ignore
+    }
+    return { send: (c) => ch?.postMessage(c), close: () => ch?.close() };
   }
 
   async login(pin: string) {

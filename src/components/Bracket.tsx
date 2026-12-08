@@ -86,6 +86,10 @@ function Section({ title, tone, mode, children }: { title: string; tone: 'felt' 
 function sourceLabel(src: Source, state: BracketState, name: Props['name']): string {
   if (src.kind === 'seed') return 'TBD';
   const from = state.matches[src.match];
+  // Already decided (a bracket-reset slot waiting on the first grand final):
+  // name the player it will be, not the two who played for it.
+  const decided = src.kind === 'winner' ? from.winner : from.loser;
+  if (from.status === 'done' && decided && decided !== BYE) return name(decided);
   const [a, b] = from.players;
   if (!a || !b || a === BYE || b === BYE) return 'TBD';
   return `${src.kind === 'loser' ? 'Loser: ' : ''}${name(a)} / ${name(b)}`;
