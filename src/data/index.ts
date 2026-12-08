@@ -9,7 +9,8 @@ const { config, problem } = readSupabaseConfig(import.meta.env.VITE_SUPABASE_URL
 export let configProblem: string | null = problem;
 
 function makeBackend(): Backend {
-  if (!config) return new DemoBackend();
+  // TEST ONLY: force demo mode so a walkthrough never touches a live bar's data.
+  if (!config || 'test-walkthrough') return new DemoBackend();
   try {
     return new SupabaseBackend(config.url, config.key, supabaseSchema(import.meta.env.VITE_SUPABASE_SCHEMA));
   } catch (e) {
