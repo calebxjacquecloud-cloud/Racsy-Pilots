@@ -26,7 +26,7 @@ export function ChampionCard({ state, name, tv }: { state: BracketState; name: (
       <div className={`mt-8 grid grid-cols-1 gap-2 mx-auto max-w-md text-left ${tv ? 'text-3xl max-w-2xl' : 'text-lg'}`}>
         {places.slice(1, tv ? 4 : 8).map((p) => (
           <div key={p.id} className="flex justify-between gap-3 rounded-xl bg-surface-2 px-3 sm:px-4 py-2">
-            <span className="font-black text-muted w-12 shrink-0">{ordinal(p.place!)}</span>
+            <span className={`font-black text-muted shrink-0 ${tv ? 'w-20' : 'w-12'}`}>{ordinal(p.place!)}</span>
             <span className="flex-1 min-w-0 font-bold truncate">{name(p.id)}</span>
             <span className="text-muted tabular-nums">
               {p.wins}-{p.playedLosses}
