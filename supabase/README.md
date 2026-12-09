@@ -10,3 +10,7 @@
   for local development with `npx supabase start`).
 - `migration.test.ts` — runs the migrations in an in-memory Postgres to check
   the security rules (`npm test`).
+- Every migration that has run on the live database must have a file here
+  with the same version number. If one is applied any other way (for
+  example from the Supabase dashboard), add its file here too, or the
+  "Supabase Preview" check fails and new files may not be applied.

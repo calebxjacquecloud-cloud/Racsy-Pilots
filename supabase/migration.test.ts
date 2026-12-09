@@ -32,7 +32,9 @@ beforeAll(async () => {
     create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
     -- Like a new Supabase project: no table access granted to the API roles by default.
     revoke all on schema public from public;
-    create publication supabase_realtime;`);
+    create publication supabase_realtime;
+    -- Supabase's storage table, which the venue migrations add picture buckets to.
+    create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);`);
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
     await db.exec(readFileSync(join(dir, f), 'utf8'));
   }
@@ -44,8 +46,9 @@ beforeAll(async () => {
 
 describe('migration', () => {
   it('publishes live tables for realtime', async () => {
-    const rows = (await as(null, `select tablename from pg_publication_tables order by 1`)) as { tablename: string }[];
-    expect(rows.map((r) => r.tablename)).toEqual(['entrants', 'tournament_events', 'tournaments']);
+    const rows = (await as(null, `select schemaname || '.' || tablename as t from pg_publication_tables order by 1`)) as { t: string }[];
+    const live = ['entrants', 'tournament_events', 'tournaments'];
+    expect(rows.map((r) => r.t)).toEqual(['buddies', 'public', 'velvetbanjo'].flatMap((s) => live.map((t) => `${s}.${t}`)));
   });
 
   it('lets the public read results', async () => {
@@ -91,5 +94,20 @@ describe('migration', () => {
     await as('service_role', `select replace_matches('${T}','${rows}')`);
     await as('service_role', `select replace_matches('${T}','${rows}')`);
     expect(await as('anon', `select match_id, winner_id, loser_id from matches`)).toEqual([{ match_id: 'W1-1', winner_id: A, loser_id: B }]);
+  });
+
+  it('lets only the server run the venue write functions', async () => {
+    for (const schema of ['buddies', 'velvetbanjo']) {
+      for (const role of ['anon', 'authenticated']) {
+        expect(await as(role, `select ${schema}.write_events('${T}',0,0,'[]')`)).toMatch(/permission denied/);
+        expect(await as(role, `select ${schema}.replace_matches('${T}','[]')`)).toMatch(/permission denied/);
+      }
+    }
+  });
+
+  it('lists every bar on the all-bars board', async () => {
+    expect(await as(null, `select schema_name from pilots_venues order by sort`)).toEqual([
+      { schema_name: 'public' }, { schema_name: 'buddies' }, { schema_name: 'velvetbanjo' },
+    ]);
   });
 });
