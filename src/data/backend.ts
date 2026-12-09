@@ -2,7 +2,7 @@ import type { AllBarsData, LinkRequest } from '../shared/allBars';
 import type { HostAction } from '../shared/service';
 import type { TvCommand } from '../shared/tvZoom';
 import type { PublicPlayer, Season, StatsData, Tournament, TournamentBundle } from '../shared/model';
-import { BRAND } from '../brand';
+import { BRAND, VENUE_SLUG } from '../brand';
 
 export type ConnectionStatus = 'online' | 'reconnecting' | 'offline';
 
@@ -63,12 +63,13 @@ export class ApiError extends Error {
   }
 }
 
-const SESSION_KEY = `${BRAND.storagePrefix}-host-session`;
+/** Read when used, so the shared site's bar (set at start-up) is the one in the key. */
+const sessionKey = () => (VENUE_SLUG ? `racsy-${VENUE_SLUG}-host-session` : `${BRAND.storagePrefix}-host-session`);
 
 export const session = {
   get(): { token: string; expiresAt: number } | null {
     try {
-      const s = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null');
+      const s = JSON.parse(localStorage.getItem(sessionKey()) ?? 'null');
       if (s && typeof s.token === 'string' && s.expiresAt > Date.now()) return s;
     } catch {
       // storage unavailable
@@ -77,7 +78,7 @@ export const session = {
   },
   set(token: string, expiresAt: number) {
     try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ token, expiresAt }));
+      localStorage.setItem(sessionKey(), JSON.stringify({ token, expiresAt }));
     } catch {
       // storage unavailable: the session lasts until the page is closed
     }
@@ -85,7 +86,7 @@ export const session = {
   },
   clear() {
     try {
-      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(sessionKey());
     } catch {
       // ignore
     }

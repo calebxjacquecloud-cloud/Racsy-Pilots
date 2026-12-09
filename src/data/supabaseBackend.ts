@@ -6,17 +6,47 @@ import { isCommand, type TvCommand } from '../shared/tvZoom';
 import type { Entrant, MatchRow, PublicPlayer, Season, StatsData, Tournament, TournamentBundle } from '../shared/model';
 import { ApiError, session, StatusHub, type Backend, type CheckInResult, type TvRemoteLink } from './backend';
 
-/** Production backend: reads straight from Supabase, writes through Netlify Functions. */
+/** A bar in the shared Racsy layout: one racsy schema, a venue_id on every row. */
+export interface SharedVenue {
+  id: string;
+  slug: string;
+}
+
+/**
+ * Production backend: reads straight from Supabase, writes through the server.
+ * Per-bar sites (old layout) use their own schema and Netlify Functions. In the shared layout
+ * (venue set) every read is filtered to this bar, writes go to the Supabase function "racsy",
+ * and live updates come from one Broadcast channel per bar.
+ */
 export class SupabaseBackend implements Backend {
   readonly mode = 'supabase' as const;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private db: SupabaseClient<any, any, any>;
   private hub = new StatusHub();
+  private schema: string;
+  private venue: SharedVenue | null;
+  private fnBase: string;
+  private fnHeaders: Record<string, string>;
 
-  constructor(url: string, anonKey: string, private schema = 'public') {
-    this.db = createClient(url, anonKey, { auth: { persistSession: false }, db: { schema } });
+  constructor(url: string, anonKey: string, opts: { schema?: string; venue?: SharedVenue | null } = {}) {
+    this.venue = opts.venue ?? null;
+    this.schema = this.venue ? 'racsy' : (opts.schema ?? 'public');
+    this.db = createClient(url, anonKey, { auth: { persistSession: false }, db: { schema: this.schema } });
+    this.fnBase = this.venue ? `${url}/functions/v1/racsy/${this.venue.slug}` : '/.netlify/functions';
+    this.fnHeaders = this.venue ? { apikey: anonKey } : {};
     window.addEventListener('offline', () => this.hub.set('offline'));
     window.addEventListener('online', () => this.hub.set('reconnecting'));
+  }
+
+  /** Server endpoint: /.netlify/functions/<name> or <supabase>/functions/v1/racsy/<bar>/<name>. */
+  private fn(name: 'api' | 'checkin' | 'avatar' | 'allbars' | 'host-login') {
+    return `${this.fnBase}/${name}`;
+  }
+
+  /** select() on a table, limited to this bar in the shared layout. */
+  private sel(table: string, columns = '*') {
+    const q = this.db.from(table).select(columns);
+    return this.venue ? q.eq('venue_id', this.venue.id) : q;
   }
 
   private async q<T>(p: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T> {
@@ -34,22 +64,22 @@ export class SupabaseBackend implements Backend {
   private async all<T>(table: string, columns = '*'): Promise<T[]> {
     const out: T[] = [];
     for (let from = 0; ; from += 1000) {
-      const page = await this.q<T[]>(this.db.from(table).select(columns).range(from, from + 999));
+      const page = await this.q<T[]>(this.sel(table, columns).range(from, from + 999));
       out.push(...page);
       if (page.length < 1000) return out;
     }
   }
 
   async getBundle(id: string): Promise<TournamentBundle | null> {
-    const t = await this.q<Tournament | null>(this.db.from('tournaments').select('*').eq('id', id).maybeSingle());
+    const t = await this.q<Tournament | null>(this.sel('tournaments').eq('id', id).maybeSingle());
     if (!t) return null;
     const [entrants, events] = await Promise.all([
-      this.q<Entrant[]>(this.db.from('entrants').select('*').eq('tournament_id', id)),
-      this.q<{ event: EngineEvent }[]>(this.db.from('tournament_events').select('seq, event').eq('tournament_id', id).order('seq')),
+      this.q<Entrant[]>(this.sel('entrants').eq('tournament_id', id)),
+      this.q<{ event: EngineEvent }[]>(this.sel('tournament_events', 'seq, event').eq('tournament_id', id).order('seq')),
     ]);
     const ids = entrants.map((e) => e.player_id);
     const players = ids.length
-      ? await this.q<PublicPlayer[]>(this.db.from('players').select('*').in('id', ids))
+      ? await this.q<PublicPlayer[]>(this.sel('players').in('id', ids))
       : [];
     this.markOnline();
     return {
@@ -61,7 +91,7 @@ export class SupabaseBackend implements Backend {
   }
 
   async listTournaments() {
-    const rows = await this.q<Tournament[]>(this.db.from('tournaments').select('*').order('date', { ascending: false }).order('created_at', { ascending: false }));
+    const rows = await this.q<Tournament[]>(this.sel('tournaments').order('date', { ascending: false }).order('created_at', { ascending: false }));
     this.markOnline();
     return rows;
   }
@@ -85,9 +115,9 @@ export class SupabaseBackend implements Backend {
   async setAvatar(input: { playerId: string; preset?: number; image?: string }) {
     let res: Response;
     try {
-      res = await fetch('/.netlify/functions/avatar', {
+      res = await fetch(this.fn('avatar'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...this.fnHeaders, 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       });
     } catch {
@@ -101,9 +131,9 @@ export class SupabaseBackend implements Backend {
   async checkIn(input: { tournamentId: string; playerId?: string; name?: string }): Promise<CheckInResult> {
     let res: Response;
     try {
-      res = await fetch('/.netlify/functions/checkin', {
+      res = await fetch(this.fn('checkin'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...this.fnHeaders, 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       });
     } catch {
@@ -115,7 +145,7 @@ export class SupabaseBackend implements Backend {
   }
 
   private async allBars<T>(init?: { body: unknown; host?: boolean }): Promise<T> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const headers: Record<string, string> = { ...this.fnHeaders, 'Content-Type': 'application/json' };
     if (init?.host) {
       const s = session.current();
       if (!s) throw new ApiError('Please enter the host PIN again', 401, 'AUTH');
@@ -123,7 +153,7 @@ export class SupabaseBackend implements Backend {
     }
     let res: Response;
     try {
-      res = await fetch('/.netlify/functions/allbars', init ? { method: 'POST', headers, body: JSON.stringify(init.body) } : undefined);
+      res = await fetch(this.fn('allbars'), init ? { method: 'POST', headers, body: JSON.stringify(init.body) } : { headers: this.fnHeaders });
     } catch {
       throw new ApiError('No connection. Check the Wi-Fi and try again.', 0, 'NETWORK');
     }
@@ -150,7 +180,7 @@ export class SupabaseBackend implements Backend {
   }
 
   listSeasons() {
-    return this.q<Season[]>(this.db.from('seasons').select('*').order('start_date', { ascending: false }));
+    return this.q<Season[]>(this.sel('seasons').order('start_date', { ascending: false }));
   }
 
   private markOnline() {
@@ -163,6 +193,7 @@ export class SupabaseBackend implements Backend {
       clearTimeout(timer);
       timer = setTimeout(onChange, 120);
     };
+    if (this.venue) return this.subscribeShared(scope, fire, () => clearTimeout(timer));
     const filter = scope === '*' ? undefined : `tournament_id=eq.${scope}`;
     let channel: RealtimeChannel = this.db.channel(`live-${scope}-${Math.random().toString(36).slice(2)}`);
     channel = channel
@@ -194,13 +225,64 @@ export class SupabaseBackend implements Backend {
     };
   }
 
+  /**
+   * Shared layout: the database sends one Broadcast message per change on "venue:<id>"
+   * ({ tournament_id, what }). Supabase keeps one channel per topic, so every screen
+   * listener shares it.
+   */
+  private listeners = new Map<(tournamentId: string | null) => void, true>();
+  private venueChannel: RealtimeChannel | null = null;
+  private venueDown = false;
+
+  private subscribeShared(scope: string, fire: () => void, cleanup: () => void) {
+    const listener = (tournamentId: string | null) => {
+      if (scope === '*' || tournamentId === null || tournamentId === scope) fire();
+    };
+    this.listeners.set(listener, true);
+    if (!this.venueChannel) {
+      this.venueChannel = this.db
+        .channel(`venue:${this.venue!.id}`)
+        .on('broadcast', { event: 'change' }, (msg) => {
+          const t = (msg.payload as { tournament_id?: unknown } | undefined)?.tournament_id;
+          const id = typeof t === 'string' ? t : null;
+          this.listeners.forEach((_, l) => l(id));
+        });
+      this.venueChannel.subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          this.markOnline();
+          // Catch up on anything missed while disconnected.
+          if (this.venueDown) this.listeners.forEach((_, l) => l(null));
+          this.venueDown = false;
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          this.venueDown = true;
+          this.hub.set(navigator.onLine ? 'reconnecting' : 'offline');
+        }
+      });
+    }
+    const onVisible = () => document.visibilityState === 'visible' && fire();
+    const onOnline = () => fire();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onOnline);
+    return () => {
+      cleanup();
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
+      this.listeners.delete(listener);
+      if (!this.listeners.size && this.venueChannel) {
+        void this.db.removeChannel(this.venueChannel);
+        this.venueChannel = null;
+        this.venueDown = false;
+      }
+    };
+  }
+
   onStatus(cb: (s: 'online' | 'reconnecting' | 'offline') => void) {
     return this.hub.on(cb);
   }
 
   /** One Realtime broadcast topic per bar and tournament; nothing is stored in the database. */
   private tvTopic(tournamentId: string) {
-    return `tv-${this.schema}-${tournamentId}`;
+    return `tv-${this.venue ? this.venue.slug : this.schema}-${tournamentId}`;
   }
 
   onTvCommand(tournamentId: string, cb: (cmd: TvCommand) => void) {
@@ -233,9 +315,9 @@ export class SupabaseBackend implements Backend {
   async login(pin: string) {
     let res: Response;
     try {
-      res = await fetch('/.netlify/functions/host-login', {
+      res = await fetch(this.fn('host-login'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...this.fnHeaders, 'Content-Type': 'application/json' },
         body: JSON.stringify({ pin }),
       });
     } catch {
@@ -259,9 +341,9 @@ export class SupabaseBackend implements Backend {
     if (!s) throw new ApiError('Please enter the host PIN again', 401, 'AUTH');
     let res: Response;
     try {
-      res = await fetch('/.netlify/functions/api', {
+      res = await fetch(this.fn('api'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.token}` },
+        headers: { ...this.fnHeaders, 'Content-Type': 'application/json', Authorization: `Bearer ${s.token}` },
         body: JSON.stringify({ action, payload }),
       });
     } catch {

@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { VENUE_SLUG } from './brand';
 import { Layout } from './components/Layout';
 import { ConfirmProvider, ToastProvider } from './components/ui';
 import { HostGate } from './pages/host/HostGate';
@@ -19,7 +20,8 @@ import { TvCurrent, TvPage } from './pages/TvPage';
 
 export function App() {
   return (
-    <BrowserRouter>
+    // Shared site: every page sits under the bar's slug (/velvetbanjo/host), so links stay unchanged.
+    <BrowserRouter basename={VENUE_SLUG ? `/${VENUE_SLUG}` : undefined}>
       <ToastProvider>
         <ConfirmProvider>
           <Routes>
