@@ -490,9 +490,15 @@ revoke execute on function racsy.set_host_pin(text, text), racsy.copy_from_legac
 
 -- ---------------------------------------------------------------- photos
 -- One bucket for new player photos, a folder per venue slug. Old bucket URLs keep working.
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('player-photos', 'player-photos', true, 262144, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do nothing;
+do $$
+begin
+  if exists (select 1 from information_schema.schemata where schema_name = 'storage') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('player-photos', 'player-photos', true, 262144, array['image/jpeg', 'image/png', 'image/webp'])
+    on conflict (id) do nothing;
+  end if;
+end;
+$$;
 
 -- ---------------------------------------------------------------- venues
 -- The three pilot bars. Branding is filled in by scripts/venue-branding.ts from src/brands.ts.

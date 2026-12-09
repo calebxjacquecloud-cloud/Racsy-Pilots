@@ -14,8 +14,8 @@ export function formatDate(date: string, opts: Intl.DateTimeFormatOptions = { we
   return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' });
 }
 
-export function defaultTournamentName(date: string) {
-  return `${BRAND.eventShort} · ${formatDate(date, { month: 'short', day: 'numeric' })}`;
+export function defaultTournamentName(date: string, eventShort: string = BRAND.eventShort) {
+  return `${eventShort} · ${formatDate(date, { month: 'short', day: 'numeric' })}`;
 }
 
 export function uuid(): string {

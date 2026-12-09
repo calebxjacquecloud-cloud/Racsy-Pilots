@@ -28,6 +28,10 @@ import { AppError, defaultTournamentName, shuffle, todayAtBar, uuid } from './ut
 
 export interface ServiceOptions {
   now?: () => Date;
+  /** Label for default tournament names; the shared server passes each bar's own. */
+  eventShort?: string;
+  /** Bracket format new tournaments start with; the shared server passes each bar's own. */
+  defaultFormat?: TournamentSettings['format'];
 }
 
 /**
@@ -85,9 +89,13 @@ export class Service {
     const t: Tournament = {
       id: uuid(),
       date,
-      name: cleanName(input.name ?? '') || defaultTournamentName(date),
+      name: cleanName(input.name ?? '') || defaultTournamentName(date, this.opts.eventShort),
       status: 'draft',
-      settings: sanitizeSettings({ ...DEFAULT_SETTINGS, ...input.settings }),
+      settings: sanitizeSettings({
+        ...DEFAULT_SETTINGS,
+        ...(this.opts.defaultFormat ? { format: this.opts.defaultFormat } : {}),
+        ...input.settings,
+      }),
       started_at: null,
       completed_at: null,
       champion_id: null,
@@ -116,7 +124,7 @@ export class Service {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new AppError('Invalid date');
       patch.date = input.date;
     }
-    if (input.name !== undefined) patch.name = cleanName(input.name) || defaultTournamentName(patch.date ?? t.date);
+    if (input.name !== undefined) patch.name = cleanName(input.name) || defaultTournamentName(patch.date ?? t.date, this.opts.eventShort);
     if (input.settings?.format !== undefined && t.status !== 'draft' && (input.settings.format ?? 'double') !== (t.settings.format ?? 'double')) {
       throw new AppError('The format can only be changed before the tournament starts. Use Undo start first.');
     }
