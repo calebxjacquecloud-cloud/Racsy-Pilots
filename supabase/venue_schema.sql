@@ -81,6 +81,12 @@ begin
 end;
 $function$;
 
+-- Only the server (secret key) may call the write functions. Postgres lets everyone run new
+-- functions by default, so take that away from the browser roles, as the public schema does.
+revoke execute on function __VENUE__.write_events(uuid, integer, integer, jsonb) from public, anon, authenticated;
+revoke execute on function __VENUE__.replace_matches(uuid, jsonb) from public, anon, authenticated;
+grant execute on function __VENUE__.write_events(uuid, integer, integer, jsonb), __VENUE__.replace_matches(uuid, jsonb) to service_role;
+
 -- Live updates for the TV and phones.
 alter publication supabase_realtime add table __VENUE__.tournaments, __VENUE__.entrants, __VENUE__.tournament_events;
 
