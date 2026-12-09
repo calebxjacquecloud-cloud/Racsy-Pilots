@@ -1,0 +1,75 @@
+# QA regression checklist
+
+Run on the test copy (`racsy-test`, Supabase "Racsy Test") for every pull request that changes app
+behaviour. Mark each line pass, fail or not affected. Add a line for every bug found so it can't
+come back unnoticed.
+
+## Automated
+
+- [ ] `npm ci` then `npm test` passes (engine, service, functions, SQL migrations)
+- [ ] `npm run typecheck` passes
+- [ ] `npm run build` passes
+
+## Setup check
+
+- [ ] `/.netlify/functions/health` (or the test copy's equivalent) shows every line ✅
+- [ ] Each brand shows its own name, logo, colours, times and address (Charlie's, Buddies, Velvet Banjo)
+- [ ] A wrong or missing brand or schema setting shows the setup error, never another bar's look or data
+
+## Host
+
+- [ ] Host login with the right PIN works; a wrong PIN is refused; lockout after 8 wrong tries
+- [ ] Each venue's PIN only opens that venue
+- [ ] New tournament defaults to today's date
+- [ ] Settings: pool tables, random draw, bracket reset, single vs double elimination
+- [ ] Round 1 matchups: swapping two names works with random draw off
+
+## Check-in
+
+- [ ] TV check-in board shows the QR code and the live list
+- [ ] Returning player finds and taps their name
+- [ ] New player is added; a near-duplicate name triggers "Is one of these you?"
+- [ ] Check-in only works during registration; repeated tries are rate-limited
+- [ ] Host can add and remove players from the iPad
+
+## Tournament night
+
+- [ ] Start Tournament draws the bracket, closes check-in, and the TV switches by itself
+- [ ] Byes for 4 to 64 players, given to top seeds; a bye never counts as a match
+- [ ] Tapping a winner updates iPad, TV and phones within seconds
+- [ ] Play this next / Put on the table now; longest-waiting match plays next by default
+- [ ] Undo, corrections from the Bracket tab, Undo start
+- [ ] Withdrawal turns remaining matches into forfeits (not counted in stats)
+- [ ] Late entry fills an open bye only when allowed, otherwise explains why
+- [ ] Double elimination: losers bracket, grand final, bracket reset
+- [ ] Champion screen appears and results save to history
+
+## TV
+
+- [ ] Bracket on the left 80%, side panel with On Table / Up Next and QR fixed on the right
+- [ ] TV Zoom: in, out, arrows, Fit all; keyboard + / − / arrows / 0
+- [ ] TV recovers after a Wi-Fi drop ("Reconnecting…" then catches up)
+
+## Players and stats
+
+- [ ] Player page: next opponent, matches until up, tonight's and all-time stats
+- [ ] Picture: character, pool ball, photo upload; host can reset a picture
+- [ ] Leaderboard all-time and by season; history by month
+- [ ] All bars board lists every venue and its leaderboard
+
+## Security
+
+- [ ] The public (anon) key can only read: no insert, update, delete, and no write functions
+- [ ] Every write goes through the server with a valid host session
+
+## Payments (once built; test mode only)
+
+- [ ] Player pays a buy-in with a test card; amount, host cut and Racsy fee are right
+- [ ] Failed and cancelled payments leave the player unpaid and say so
+- [ ] Refund path works
+- [ ] No card details ever reach Racsy's own database or logs
+
+## iPhone app (once built)
+
+- [ ] Core flows above work in the app on a current iPhone
+- [ ] Sign in, push notifications and account deletion (Apple requirements)
