@@ -201,7 +201,10 @@ export class SupabaseBackend implements Backend {
       .on('postgres_changes', { event: '*', schema: this.schema, table: 'entrants', ...(filter ? { filter } : {}) }, fire)
       .on('postgres_changes', { event: '*', schema: this.schema, table: 'tournament_events', ...(filter ? { filter } : {}) }, fire);
     let wasDown = false;
+    let removed = false;
     channel.subscribe((status) => {
+      // Closing it ourselves (screen changed) is not a lost connection.
+      if (removed) return;
       if (status === 'SUBSCRIBED') {
         this.markOnline();
         // Catch up on anything missed while disconnected.
@@ -221,6 +224,7 @@ export class SupabaseBackend implements Backend {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
+      removed = true;
       void this.db.removeChannel(channel);
     };
   }
@@ -240,14 +244,16 @@ export class SupabaseBackend implements Backend {
     };
     this.listeners.set(listener, true);
     if (!this.venueChannel) {
-      this.venueChannel = this.db
+      const ch = (this.venueChannel = this.db
         .channel(`venue:${this.venue!.id}`)
         .on('broadcast', { event: 'change' }, (msg) => {
           const t = (msg.payload as { tournament_id?: unknown } | undefined)?.tournament_id;
           const id = typeof t === 'string' ? t : null;
           this.listeners.forEach((_, l) => l(id));
-        });
-      this.venueChannel.subscribe((status) => {
+        }));
+      ch.subscribe((status) => {
+        // Closing it ourselves (no screen listening) is not a lost connection.
+        if (this.venueChannel !== ch) return;
         if (status === 'SUBSCRIBED') {
           this.markOnline();
           // Catch up on anything missed while disconnected.
@@ -269,9 +275,10 @@ export class SupabaseBackend implements Backend {
       window.removeEventListener('online', onOnline);
       this.listeners.delete(listener);
       if (!this.listeners.size && this.venueChannel) {
-        void this.db.removeChannel(this.venueChannel);
+        const ch = this.venueChannel;
         this.venueChannel = null;
         this.venueDown = false;
+        void this.db.removeChannel(ch);
       }
     };
   }
