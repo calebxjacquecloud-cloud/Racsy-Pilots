@@ -4,7 +4,6 @@ import { ChampionCard, QueueList } from '../components/TournamentBits';
 import { Empty, Spinner } from '../components/ui';
 import { useTournament } from '../hooks/data';
 import { formatDate } from '../shared/util';
-import { BRAND } from '../brand';
 
 /** Public, read-only view of one tournament (phones and tablets). */
 export function TournamentPage() {
@@ -34,7 +33,7 @@ export function TournamentPage() {
         </div>
       </div>
       {!state ? (
-        <Empty title="Registration is open">The bracket appears when the tournament starts at {BRAND.start}.</Empty>
+        <Empty title="Registration is open">The bracket appears when the tournament starts.</Empty>
       ) : (
         <>
           {state.complete ? (
