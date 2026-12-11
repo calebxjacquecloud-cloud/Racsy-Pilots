@@ -42,14 +42,10 @@ if (VENUE_SLUG) {
 /** A copy, so the shared site can fill it in from the database without touching BRANDS. */
 export const BRAND: Brand = structuredClone(BRANDS[id]);
 
-/** "Registration 6:30pm · Tournament 7:00pm" */
-export let TIMES = '';
-
 /** "Losers Bracket" / "Redemption Bracket" */
 export let SECOND_BRACKET = '';
 
 function derive() {
-  TIMES = `${BRAND.registrationLabel} ${BRAND.registration} · Tournament ${BRAND.start}`;
   SECOND_BRACKET = secondBracketTitle(BRAND);
 }
 derive();

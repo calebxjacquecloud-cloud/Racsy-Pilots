@@ -6,17 +6,15 @@ import { useLive } from '../../hooks/data';
 import { HostCtx, useHostAction } from '../../hooks/host';
 import type { Season, Tournament } from '../../shared/model';
 import { formatDate, todayAtBar } from '../../shared/util';
-import { BRAND, TIMES } from '../../brand';
+import { BRAND } from '../../brand';
 
 export function HostHome() {
   const navigate = useNavigate();
   const { run, busy } = useHostAction();
   const { logout } = useContext(HostCtx);
   const tournaments = useLive(() => backend.listTournaments(), '*');
-  const [date, setDate] = useState(todayAtBar());
-
   const create = async () => {
-    const t = await run<Tournament>('createTournament', { date });
+    const t = await run<Tournament>('createTournament', { date: todayAtBar() });
     if (t) navigate(`/host/t/${t.id}`);
   };
 
@@ -27,19 +25,10 @@ export function HostHome() {
   return (
     <div className="space-y-8">
       <section className="card p-6 flex flex-col md:flex-row md:items-end gap-4 justify-between">
-        <div>
-          <h1 className="text-3xl font-black">Host dashboard</h1>
-          {BRAND.tagline && <p className="text-muted mt-1">{TIMES}</p>}
-        </div>
-        <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
-          <label className="block min-w-0">
-            <span className="label">Date</span>
-            <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} />
-          </label>
-          <button className="btn-primary btn-lg" onClick={create} disabled={busy}>
-            ＋ {BRAND.newTournamentLabel}
-          </button>
-        </div>
+        <h1 className="text-3xl font-black">Host dashboard</h1>
+        <button className="btn-primary btn-lg" onClick={create} disabled={busy}>
+          ＋ {BRAND.newTournamentLabel}
+        </button>
       </section>
 
       <LinkRequests />

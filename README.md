@@ -57,7 +57,7 @@ It runs entirely in the cloud (Netlify + Supabase); nothing needs to stay runnin
 
 ## How a tournament night works
 
-1. On the iPad (home-screen icon): **Host** → enter the PIN → **＋ New Tournament** (the date defaults to today).
+1. On the iPad (home-screen icon): **Host** → enter the PIN → **＋ New Tournament** (it is dated today automatically; there is no date to pick).
 2. **Check-in (from 6:30pm).** Tap **📺 TV Mode**. The TV shows **SCAN HERE TO CHECK-IN** with a QR code and a live list of everyone checked in. Players scan it with their phone camera: returning players search and tap their name; new players tap **New Player? +**. If a name looks like an existing player, the app asks "Is one of these you?" first. Names appear on the TV and the iPad within seconds. The host can still add or remove anyone from the iPad.
 3. Check the settings (pool tables, random draw, bracket reset). Want to set the matchups yourself? Turn **Random draw** off and use the **Round 1 matchups** box: tap two names to swap them.
 4. **7:00pm:** tap **🎱 Start Tournament**. The bracket is drawn, check-in closes, and the TV switches to the bracket by itself.

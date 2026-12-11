@@ -85,7 +85,7 @@ export function PlayerPanel({ tournamentId, playerId }: { tournamentId: string; 
         {header}
         <div className="card p-6">
           <p className="text-xl font-bold">You're signed up! 🎱</p>
-          <p className="text-muted mt-1">The bracket appears here when the host starts the tournament at {BRAND.start}. Keep this page open; it updates by itself.</p>
+          <p className="text-muted mt-1">The bracket appears here when the host starts the tournament. Keep this page open; it updates by itself.</p>
         </div>
         {me && <StatTiles s={me} />}
       </div>
