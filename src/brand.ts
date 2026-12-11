@@ -18,8 +18,5 @@ try {
 }
 export const BRAND = BRANDS[id];
 
-/** "Registration 6:30pm · Tournament 7:00pm" */
-export const TIMES = `${BRAND.registrationLabel} ${BRAND.registration} · Tournament ${BRAND.start}`;
-
 /** "Losers Bracket" / "Redemption Bracket" */
 export const SECOND_BRACKET = secondBracketTitle(BRAND);
